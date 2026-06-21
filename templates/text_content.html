@@ -115,7 +115,7 @@
 .idea-card:nth-child(even) { border-right: none; }
 .idea-card:nth-last-child(-n+2) { border-bottom: none; }
 .idea-card:hover { background: var(--accent-light, #ede9fe); }
-.idea-card-emoji { font-size: 16px; line-height: 1; }
+.idea-card-emoji { display:flex; align-items:center; margin-bottom:6px; color:var(--accent); }
 .idea-card-title {
   font-size: 11px;
   font-weight: 700;
@@ -266,11 +266,11 @@
   <!-- Compact header -->
   <div class="ts-header">
     <div class="ts-header-left">
-      <div class="ts-title">✍️ Text Studio</div>
+      <div class="ts-title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Text Studio</div>
       {% if brand %}
-      <span class="brand-context-badge">🧠 {{ brand.name }}</span>
+      <span class="brand-context-badge"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> {{ brand.name }}</span>
       {% else %}
-      <a href="/brand-setup" class="brand-context-badge no-brand" style="text-decoration:none;">⚪ Set up brand →</a>
+      <a href="/brand-setup" class="brand-context-badge no-brand" style="text-decoration:none;"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="12" r="10"/></svg> Set up brand →</a>
       {% endif %}
     </div>
     <div style="display:flex;gap:8px;">
@@ -291,7 +291,7 @@
       <!-- AI Ideas -->
       <div class="ideas-panel">
         <div class="ideas-header">
-          <div class="ideas-header-title">✨ AI Ideas for You</div>
+          <div class="ideas-header-title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z"/></svg> AI Ideas for You</div>
           <button class="ideas-refresh" onclick="loadIdeas()" title="Refresh ideas">↻</button>
         </div>
         <div class="ideas-grid" id="ideas-grid">
@@ -310,35 +310,35 @@
           <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:8px;">Format</div>
           <div class="compact-format-grid" id="format-grid">
             <div class="compact-format-card active" data-format="linkedin_post" onclick="selectFormat(this)">
-              <div class="cfc-icon">💼</div>
+              <div class="cfc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
               <div class="cfc-text"><div class="cfc-label">LinkedIn Post</div><div class="cfc-desc">Hook → Insight → CTA</div></div>
             </div>
             <div class="compact-format-card" data-format="twitter_thread" onclick="selectFormat(this)">
-              <div class="cfc-icon">🐦</div>
+              <div class="cfc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></div>
               <div class="cfc-text"><div class="cfc-label">Twitter Thread</div><div class="cfc-desc">8–12 tweet thread</div></div>
             </div>
             <div class="compact-format-card" data-format="ad_copy" onclick="selectFormat(this)">
-              <div class="cfc-icon">📣</div>
+              <div class="cfc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div>
               <div class="cfc-text"><div class="cfc-label">Ad Copy</div><div class="cfc-desc">5 variants + headlines</div></div>
             </div>
             <div class="compact-format-card" data-format="blog_post" onclick="selectFormat(this)">
-              <div class="cfc-icon">📝</div>
+              <div class="cfc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
               <div class="cfc-text"><div class="cfc-label">Blog Article</div><div class="cfc-desc">Full SEO post</div></div>
             </div>
             <div class="compact-format-card" data-format="email_sequence" onclick="selectFormat(this)">
-              <div class="cfc-icon">✉️</div>
+              <div class="cfc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
               <div class="cfc-text"><div class="cfc-label">Email Sequence</div><div class="cfc-desc">3–5 email flow</div></div>
             </div>
             <div class="compact-format-card" data-format="sales_proposal" onclick="selectFormat(this)">
-              <div class="cfc-icon">🤝</div>
+              <div class="cfc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M17 11H3a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/><path d="M7 15h6"/><path d="M21 11V7a2 2 0 0 0-2-2H9L7 7"/><path d="M13 15h4l5-5"/></svg></div>
               <div class="cfc-text"><div class="cfc-label">Sales Proposal</div><div class="cfc-desc">Problem → ROI</div></div>
             </div>
             <div class="compact-format-card" data-format="content_ideas" onclick="selectFormat(this)">
-              <div class="cfc-icon">💡</div>
+              <div class="cfc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
               <div class="cfc-text"><div class="cfc-label">Content Ideas</div><div class="cfc-desc">10 niche topics</div></div>
             </div>
             <div class="compact-format-card" data-format="cold_outreach" onclick="selectFormat(this)">
-              <div class="cfc-icon">🎯</div>
+              <div class="cfc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
               <div class="cfc-text"><div class="cfc-label">Cold Outreach</div><div class="cfc-desc">Personalized DMs</div></div>
             </div>
           </div>
@@ -419,7 +419,7 @@
         </div>
         <div class="output-card-body" id="output-area">
           <div class="empty-state">
-            <div class="empty-state-icon">✍️</div>
+            <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
             <div class="empty-state-title">Ready to generate</div>
             <div class="empty-state-desc">Click an idea card to auto-fill the form, then hit Generate. Or write your own brief.</div>
           </div>
@@ -482,7 +482,7 @@ function renderIdeas(ideas) {
   allIdeas = ideas;
   document.getElementById('ideas-grid').innerHTML = ideas.map((idea, i) => `
     <div class="idea-card" onclick="applyIdea(${i})">
-      <div class="idea-card-emoji">${escTxt(idea.emoji || '✨')}</div>
+      <div class="idea-card-emoji">${escTxt(idea.emoji || '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z"/></svg>')}</div>
       <div class="idea-card-title">${escTxt(idea.title || '')}</div>
       <div class="idea-card-format">${FORMAT_LABELS[idea.values?.format] || idea.values?.format || ''}</div>
     </div>
@@ -546,12 +546,12 @@ async function generateContent() {
       renderOutput(res);
       document.getElementById('copy-all-btn').style.display = '';
       document.getElementById('save-lib-btn').style.display = '';
-      showToast('✅ Content generated!', 'success');
+      showToast(' Content generated!', 'success');
     } else {
-      outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Generation failed</div><div class="empty-state-desc">${res.error || 'Unknown error'}</div></div>`;
+      outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-state-title">Generation failed</div><div class="empty-state-desc">${res.error || 'Unknown error'}</div></div>`;
     }
   } catch(e) {
-    outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+    outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
   }
 
   btn.disabled = false;
@@ -729,7 +729,7 @@ async function saveContent() {
       method:'POST',
       body: JSON.stringify({format: currentFormat, title: topic.slice(0,80), content: generatedContent})
     });
-    if (res.success) showToast('Saved to library! ✓', 'success');
+    if (res.success) showToast('Saved to library! ', 'success');
     else showToast('Failed to save', 'error');
   } catch(e) { showToast('Error saving', 'error'); }
 }

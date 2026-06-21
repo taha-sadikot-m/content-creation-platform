@@ -5,11 +5,11 @@
 {% block content %}
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
   <div style="display:flex;align-items:center;gap:10px;">
-    <div style="font-size:18px;font-weight:800;color:var(--text-primary);">🎬 Video Studio</div>
+    <div style="font-size:18px;font-weight:800;color:var(--text-primary);"> Video Studio</div>
     {% if brand %}
-    <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--accent-light,#ede9fe);border:1px solid var(--accent);border-radius:99px;font-size:11px;font-weight:700;color:var(--accent);">🧠 {{ brand.name }}</span>
+    <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--accent-light,#ede9fe);border:1px solid var(--accent);border-radius:99px;font-size:11px;font-weight:700;color:var(--accent);"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> {{ brand.name }}</span>
     {% else %}
-    <a href="/brand-setup" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:99px;font-size:11px;font-weight:700;color:var(--text-muted);text-decoration:none;">⚪ Set up brand →</a>
+    <a href="/brand-setup" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:99px;font-size:11px;font-weight:700;color:var(--text-muted);text-decoration:none;"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="12" r="10"/></svg> Set up brand →</a>
     {% endif %}
   </div>
   <div style="font-size:12px;color:var(--text-muted);">Script → Voiceover → AI Images → Cinematic Video</div>
@@ -31,7 +31,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-header-left">
-            <div class="card-icon icon-pink">🎬</div>
+            <div class="card-icon icon-pink"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
             <div class="card-title">Video Brief</div>
           </div>
         </div>
@@ -86,7 +86,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-header-left">
-            <div class="card-icon icon-orange">📜</div>
+            <div class="card-icon icon-orange"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
             <div>
               <div class="card-title">Script Preview</div>
               <div class="card-subtitle" id="script-subtitle">Your script will appear here</div>
@@ -96,7 +96,7 @@
         </div>
         <div class="card-body" id="script-area">
           <div class="empty-state">
-            <div class="empty-state-icon">📜</div>
+            <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
             <div class="empty-state-title">No script yet</div>
             <div class="empty-state-desc">Fill the brief and generate your script.</div>
           </div>
@@ -113,7 +113,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-header-left">
-            <div class="card-icon icon-blue">🎙️</div>
+            <div class="card-icon icon-blue"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
             <div class="card-title">Voiceover — Deepgram Aura</div>
           </div>
         </div>
@@ -158,12 +158,12 @@
     <div style="display:flex;flex-direction:column;gap:16px;">
       <div class="card">
         <div class="card-header">
-          <div class="card-icon icon-green">🔊</div>
+          <div class="card-icon icon-green"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>
           <div class="card-title">Audio Preview</div>
         </div>
         <div class="card-body" id="audio-area">
           <div class="empty-state" style="padding:24px 0;">
-            <div class="empty-state-icon">🔇</div>
+            <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></div>
             <div class="empty-state-title">No audio yet</div>
           </div>
         </div>
@@ -184,7 +184,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-header-left">
-            <div class="card-icon icon-pink">🎞️</div>
+            <div class="card-icon icon-pink"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg></div>
             <div>
               <div class="card-title">Cinematic Video Composer</div>
               <div class="card-subtitle">Free · FLUX images + Ken Burns motion + your voiceover</div>
@@ -196,10 +196,10 @@
           <div class="form-group">
             <label class="form-label">Visual Style</label>
             <div class="format-pill-group" id="compose-style-pills">
-              <button class="format-pill active" data-val="cinematic" onclick="selectPill(this,'cstyle')">🎬 Cinematic</button>
-              <button class="format-pill" data-val="corporate" onclick="selectPill(this,'cstyle')">🏢 Corporate</button>
-              <button class="format-pill" data-val="documentary" onclick="selectPill(this,'cstyle')">📷 Documentary</button>
-              <button class="format-pill" data-val="animated" onclick="selectPill(this,'cstyle')">✨ Illustrated</button>
+              <button class="format-pill active" data-val="cinematic" onclick="selectPill(this,'cstyle')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg> Cinematic</button>
+              <button class="format-pill" data-val="corporate" onclick="selectPill(this,'cstyle')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg> Corporate</button>
+              <button class="format-pill" data-val="documentary" onclick="selectPill(this,'cstyle')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Documentary</button>
+              <button class="format-pill" data-val="animated" onclick="selectPill(this,'cstyle')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z"/></svg> Illustrated</button>
             </div>
           </div>
 
@@ -216,7 +216,7 @@
 
           <!-- How it works -->
           <div style="padding:14px;background:var(--surface-2);border-radius:var(--r);font-size:12px;line-height:1.8;border:1px solid var(--border);">
-            <div style="font-weight:700;margin-bottom:6px;color:var(--text-primary);">🆓 100% Free Pipeline</div>
+            <div style="font-weight:700;margin-bottom:6px;color:var(--text-primary);">100% Free Pipeline</div>
             <div style="color:var(--text-secondary);">
               <span style="color:var(--accent);font-weight:600;">①</span> Gemini splits your script into scene descriptions<br>
               <span style="color:var(--accent);font-weight:600;">②</span> FLUX.1-schnell (HF free tier) generates one image per scene<br>
@@ -227,7 +227,7 @@
           </div>
 
           <div id="compose-voiceover-notice" style="display:none;padding:10px 12px;background:#fef3c7;border-radius:var(--r);border-left:3px solid #f59e0b;font-size:12px;color:#92400e;">
-            ⚠️ No voiceover detected. Video will be generated without audio — go back to Step 2 to add one.
+            No voiceover detected. Video will be generated without audio — go back to Step 2 to add one.
           </div>
 
           <button class="btn btn-primary w-full" id="compose-btn" onclick="composeVideo()">
@@ -242,7 +242,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-header-left">
-            <div class="card-icon icon-pink">🎬</div>
+            <div class="card-icon icon-pink"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
             <div>
               <div class="card-title">Video Output</div>
               <div class="card-subtitle" id="compose-output-subtitle">Composed video will appear here</div>
@@ -251,7 +251,7 @@
         </div>
         <div class="card-body" id="compose-output-area">
           <div class="empty-state">
-            <div class="empty-state-icon">🎬</div>
+            <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
             <div class="empty-state-title">Waiting to compose</div>
             <div class="empty-state-desc">Typically takes 2–5 minutes for 6 scenes</div>
           </div>
@@ -261,7 +261,7 @@
       <!-- Scene strip (shows generated images as they come in) -->
       <div class="card" id="scene-strip-card" style="display:none;">
         <div class="card-header">
-          <div class="card-icon icon-orange">🖼️</div>
+          <div class="card-icon icon-orange"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
           <div class="card-title">Scene Images</div>
         </div>
         <div class="card-body">
@@ -275,6 +275,119 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* == Video Pipeline Stages == */
+.pipeline-stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.25s, background 0.25s;
+}
+.pipeline-stage.ps-active {
+  border-color: var(--primary);
+  background: var(--accent-light, #fff3e9);
+}
+.pipeline-stage.ps-done {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+.pipeline-stage.ps-failed {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+.ps-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: background 0.25s, color 0.25s;
+}
+.ps-active .ps-icon  { background: var(--primary); color: #fff; }
+.ps-done .ps-icon    { background: #22c55e; color: #fff; }
+.ps-failed .ps-icon  { background: #ef4444; color: #fff; }
+.ps-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.ps-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.ps-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.ps-active .ps-badge {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  animation: ps-pulse 1.5s ease-in-out infinite;
+}
+.ps-done .ps-badge {
+  background: #22c55e;
+  color: #fff;
+  border-color: #22c55e;
+}
+.ps-failed .ps-badge {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+.ps-connector {
+  width: 2px;
+  height: 14px;
+  background: var(--border);
+  margin: 0 0 0 33px;
+}
+@keyframes ps-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
+}
+
+/* == Scene thumbnail edit controls == */
+.scene-thumb-wrap { display:flex;flex-direction:column;flex-shrink:0; }
+.scene-thumb-img  { position:relative;cursor:default; }
+.scene-thumb-overlay {
+  position:absolute;inset:0;
+  background:rgba(0,0,0,0.55);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  opacity:0;transition:opacity 0.18s;
+  border-radius:var(--r);
+}
+.scene-thumb-img:hover .scene-thumb-overlay { opacity:1; }
+.scene-action-btn {
+  width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;
+  background:rgba(255,255,255,0.2);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.15s;
+  backdrop-filter:blur(4px);
+}
+.scene-action-btn:hover { background:rgba(255,255,255,0.4); }
+</style>
 {% endblock %}
 
 {% block extra_js %}
@@ -338,7 +451,7 @@ function renderVoices(voices) {
   const list = document.getElementById('voice-list');
   list.innerHTML = voices.map(v => `
     <div class="voice-card ${v.id === selectedVoice ? 'active' : ''}" onclick="selectVoice(this, '${v.id}')">
-      <div class="voice-card-avatar">${v.gender === 'male' ? '👨' : '👩'}</div>
+      <div class="voice-card-avatar">${v.gender === 'male' ? '' : ''}</div>
       <div>
         <div class="voice-card-name">${v.name}</div>
         <div class="voice-card-desc">${v.style} • English</div>
@@ -410,7 +523,7 @@ async function generateScript() {
 
       const brollHTML = Array.isArray(sd.b_roll_suggestions) && sd.b_roll_suggestions.length
         ? `<div style="margin-top:14px;">
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:6px;">📽️ B-Roll Suggestions</div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:6px;">B-Roll Suggestions</div>
             ${sd.b_roll_suggestions.map(b => `<div style="font-size:11px;color:var(--text-secondary);margin-bottom:3px;">→ ${b}</div>`).join('')}
           </div>` : '';
 
@@ -422,16 +535,16 @@ async function generateScript() {
 
       scriptArea.innerHTML = `
         ${sd.hook ? `<div style="padding:10px 12px;background:var(--surface-2);border-radius:var(--r);margin-bottom:12px;border-left:3px solid var(--accent);">
-          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:4px;">🎣 Hook (first 5 sec)</div>
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:4px;">Hook (first 5 sec)</div>
           <div style="font-size:13px;font-weight:600;color:var(--text-primary);">${sd.hook}</div>
         </div>` : ''}
-        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:8px;">📜 Full Script</div>
+        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:8px;"> Full Script</div>
         <div style="white-space:pre-wrap;line-height:1.85;font-size:13px;color:var(--text-secondary);max-height:300px;overflow-y:auto;padding-right:4px;">${escapeHtml(scriptText)}</div>
         ${keyPointsHTML}
         ${brollHTML}
         ${ctaHTML}
         <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center;">
-          <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(scriptText).then(()=>showToast('Copied!','success'))">📋 Copy Script</button>
+          <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(scriptText).then(()=>showToast('Copied!','success'))"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Script</button>
           <span class="badge badge-accent">${mins} min</span>
           <span class="badge badge-secondary">${wc} words</span>
         </div>`;
@@ -449,10 +562,10 @@ async function generateScript() {
 
       showToast('Script ready!', 'success');
     } else {
-      scriptArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Failed</div><div class="empty-state-desc">${res.error || 'Unknown error'}</div></div>`;
+      scriptArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-state-title">Failed</div><div class="empty-state-desc">${res.error || 'Unknown error'}</div></div>`;
     }
   } catch(e) {
-    scriptArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+    scriptArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
   }
 
   btn.disabled = false;
@@ -487,7 +600,7 @@ async function generateVoice() {
         <div style="display:flex;flex-direction:column;gap:12px;">
           <audio controls style="width:100%;border-radius:var(--r);" src="${res.web_path}"></audio>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span class="badge badge-green">✓ Audio Ready</span>
+            <span class="badge badge-green">Audio Ready</span>
             <span class="badge badge-secondary">${res.duration ? res.duration + 's' : ''}</span>
             <a href="${res.web_path}" download class="btn btn-ghost btn-sm">Download MP3</a>
           </div>
@@ -529,14 +642,63 @@ async function composeVideo() {
 
   const output = document.getElementById('compose-output-area');
   output.innerHTML = `
-    <div style="text-align:center;padding:40px 16px;">
-      <div style="font-size:40px;margin-bottom:16px;">🎬</div>
-      <div style="font-size:15px;font-weight:700;margin-bottom:6px;" id="compose-stage-title">Initializing...</div>
-      <div class="generating-bar" style="max-width:320px;margin:14px auto;"><div class="generating-bar-fill"></div></div>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;" id="compose-stage-detail">
-        ${composeSceneCount} scenes · ${composeStyle} style${currentAudioPath ? ' · with voiceover' : ' · no audio'}
+    <div style="padding:28px 20px;max-width:480px;margin:0 auto;">
+      <div style="font-size:13px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:20px;">
+        Production Pipeline
       </div>
-      <div id="compose-progress-log" style="margin-top:16px;text-align:left;max-height:120px;overflow-y:auto;font-size:11px;color:var(--text-muted);font-family:monospace;background:var(--surface-2);border-radius:var(--r);padding:8px 10px;"></div>
+      <div id="pipeline-stages" style="display:flex;flex-direction:column;gap:0;">
+
+        <!-- Stage 1 -->
+        <div class="pipeline-stage" id="ps-1" data-stage="1">
+          <div class="ps-icon" id="ps-icon-1">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="ps-title">Scene Scriptwriting</div>
+            <div class="ps-desc" id="ps-desc-1">AI analyzing script and planning ${composeSceneCount} visual scenes...</div>
+          </div>
+          <div class="ps-badge" id="ps-badge-1">Waiting</div>
+        </div>
+
+        <div class="ps-connector"></div>
+
+        <!-- Stage 2 -->
+        <div class="pipeline-stage" id="ps-2" data-stage="2">
+          <div class="ps-icon" id="ps-icon-2">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="ps-title">Image Generation</div>
+            <div class="ps-desc" id="ps-desc-2">FLUX AI will generate ${composeSceneCount} brand-consistent scene images</div>
+            <div id="ps-imgprogress" style="display:none;margin-top:8px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:11px;color:var(--text-muted);">Images generated</span>
+                <span style="font-size:11px;font-weight:700;color:var(--primary);" id="ps-imgcount">0 / ${composeSceneCount}</span>
+              </div>
+              <div style="height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden;">
+                <div id="ps-imgbar" style="height:100%;width:0%;background:var(--primary);border-radius:2px;transition:width 0.4s ease;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ps-badge" id="ps-badge-2">Waiting</div>
+        </div>
+
+        <div class="ps-connector"></div>
+
+        <!-- Stage 3 -->
+        <div class="pipeline-stage" id="ps-3" data-stage="3">
+          <div class="ps-icon" id="ps-icon-3">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="ps-title">Video Composition</div>
+            <div class="ps-desc" id="ps-desc-3">Ken Burns motion effects · ${currentAudioPath ? 'voiceover sync' : 'no audio'} · 1280×720 MP4</div>
+          </div>
+          <div class="ps-badge" id="ps-badge-3">Waiting</div>
+        </div>
+
+      </div>
+      <div id="compose-progress-log" style="margin-top:20px;text-align:left;max-height:100px;overflow-y:auto;font-size:10px;color:var(--text-muted);font-family:monospace;background:var(--surface-2);border-radius:var(--r);padding:8px 10px;line-height:1.6;"></div>
     </div>`;
 
   // Show scene strip placeholder
@@ -594,25 +756,75 @@ function _logProgress(msg) {
 }
 
 function _updateComposeProgress(status) {
-  const titleEl = document.getElementById('compose-stage-title');
-  if (titleEl && status.progress) {
-    titleEl.textContent = status.progress;
-    _logProgress(status.progress);
+  const stage      = status.stage      || 1;
+  const imgsDone   = status.images_done  || 0;
+  const imgsTotal  = status.images_total || composeSceneCount;
+  const progress   = status.progress   || '';
+
+  // Log to mini console
+  if (progress) _logProgress(progress);
+
+  // Update each stage row
+  for (let s = 1; s <= 3; s++) {
+    const row    = document.getElementById('ps-' + s);
+    const badge  = document.getElementById('ps-badge-' + s);
+    if (!row || !badge) continue;
+
+    row.classList.remove('ps-active', 'ps-done', 'ps-failed');
+
+    if (status.status === 'failed' && s === stage) {
+      row.classList.add('ps-failed');
+      badge.textContent = 'Failed';
+    } else if (s < stage || status.status === 'completed') {
+      row.classList.add('ps-done');
+      badge.textContent = 'Done';
+      // Replace icon with checkmark
+      const icon = document.getElementById('ps-icon-' + s);
+      if (icon) icon.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+    } else if (s === stage && status.status === 'running') {
+      row.classList.add('ps-active');
+      badge.textContent = s === 2 ? (imgsDone + ' / ' + imgsTotal) : 'Running';
+      // Spinning icon for active stage
+      const icon = document.getElementById('ps-icon-' + s);
+      if (icon && !icon.querySelector('.spinner')) {
+        icon.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;border-top-color:rgba(255,255,255,0.3);border-right-color:rgba(255,255,255,0.3);border-bottom-color:rgba(255,255,255,0.3);border-left-color:#fff;"></div>';
+      }
+    } else {
+      badge.textContent = 'Waiting';
+    }
   }
 
-  // Update button
+  // Stage 2 image progress bar
+  const imgProgress = document.getElementById('ps-imgprogress');
+  const imgBar      = document.getElementById('ps-imgbar');
+  const imgCount    = document.getElementById('ps-imgcount');
+  if (stage >= 2) {
+    if (imgProgress) imgProgress.style.display = '';
+    const pct = imgsTotal > 0 ? Math.round((imgsDone / imgsTotal) * 100) : 0;
+    if (imgBar)   imgBar.style.width = pct + '%';
+    if (imgCount) imgCount.textContent = imgsDone + ' / ' + imgsTotal;
+  }
+
+  // Update stage description for active stage
+  const desc1 = document.getElementById('ps-desc-1');
+  const desc2 = document.getElementById('ps-desc-2');
+  const desc3 = document.getElementById('ps-desc-3');
+  if (stage === 1 && desc1) desc1.textContent = progress || desc1.textContent;
+  if (stage === 3 && desc3) desc3.textContent = progress || desc3.textContent;
+
+  // Button state
   const btn = document.getElementById('compose-btn');
-  if (btn && status.status === 'running') {
-    btn.innerHTML = `<div class="spinner"></div> ${escapeHtml(status.progress || 'Processing...')}`;
+  if (status.status === 'running' && btn) {
+    const labels = ['', 'Writing scenes...', 'Generating images...', 'Composing video...'];
+    btn.innerHTML = '<div class="spinner"></div> ' + (labels[stage] || 'Processing...');
   }
 
   if (status.status === 'completed' && status.result) {
     _composeSuccess(status.result);
-    // Re-enable button
-    if (btn) { btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Recompose`; }
+    if (btn) { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Recompose'; }
   } else if (status.status === 'failed') {
     _composeError(status.error || 'Unknown error');
-    if (btn) { btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Retry`; }
+    if (btn) { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Retry'; }
   }
 }
 
@@ -621,11 +833,11 @@ function _composeSuccess(result) {
   const output = document.getElementById('compose-output-area');
   output.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:16px;">
-      <video controls style="width:100%;border-radius:var(--r-lg);box-shadow:var(--shadow-lg);" src="${result.web_path}">
+      <video controls id="composed-video" style="width:100%;border-radius:var(--r-lg);box-shadow:var(--shadow-lg);" src="${result.web_path}">
         Your browser does not support video.
       </video>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <span class="badge badge-green">✓ Video Ready</span>
+        <span class="badge badge-green">Video Ready</span>
         <span class="badge badge-accent">FLUX + Ken Burns</span>
         ${dur ? `<span class="badge badge-secondary">${dur}</span>` : ''}
         <span class="badge badge-secondary">${result.scene_count} scenes · 1280×720</span>
@@ -635,15 +847,152 @@ function _composeSuccess(result) {
         </a>
       </div>
     </div>`;
-  document.getElementById('compose-output-subtitle').textContent = '✓ Video composed successfully';
+  document.getElementById('compose-output-subtitle').textContent = 'Video composed successfully';
+
+  // Render editable scene strip with controls
+  _renderEditableStrip(result.scenes || []);
   showToast('Cinematic video composed!', 'success');
+}
+
+function _renderEditableStrip(scenes) {
+  const strip = document.getElementById('scene-strip');
+  if (!strip || !scenes.length) return;
+  strip.innerHTML = '';
+  scenes.forEach((scene, i) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'scene-thumb-wrap';
+    thumb.id = 'scene-wrap-' + i;
+    thumb.innerHTML = `
+      <div class="scene-thumb-img" id="scene-thumb-${i}"
+           style="width:140px;height:79px;border-radius:var(--r);overflow:hidden;position:relative;flex-shrink:0;background:var(--surface-2);">
+        ${scene.image_web_path
+          ? `<img src="${scene.image_web_path}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover;" alt="Scene ${i+1}">`
+          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:10px;color:var(--text-muted);">No image</div>`}
+        <div class="scene-thumb-overlay">
+          <button class="scene-action-btn" title="Regenerate this scene" onclick="regenScene(${i})">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+          </button>
+          <button class="scene-action-btn" title="Upload custom image" onclick="uploadSceneImage(${i})">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </button>
+        </div>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:3px 5px;font-size:9px;color:#fff;font-weight:600;">S${i+1}</div>
+      </div>
+      <div style="font-size:9px;color:var(--text-muted);margin-top:3px;width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(scene.caption||'')}</div>
+      <input type="file" id="scene-file-${i}" accept="image/*" style="display:none" onchange="handleSceneUpload(${i},this)">`;
+    strip.appendChild(thumb);
+  });
+
+  // Show re-render button
+  let rerenderBtn = document.getElementById('rerender-btn');
+  if (!rerenderBtn) {
+    rerenderBtn = document.createElement('button');
+    rerenderBtn.id = 'rerender-btn';
+    rerenderBtn.className = 'btn btn-secondary';
+    rerenderBtn.style.cssText = 'display:none;margin-top:8px;width:100%;';
+    rerenderBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Re-render Video with Updated Scenes`;
+    rerenderBtn.onclick = rerender;
+    document.getElementById('scene-strip-card').querySelector('.card-body').appendChild(rerenderBtn);
+  }
+}
+
+async function regenScene(sceneIdx) {
+  if (!composeJobId) return;
+  const thumbDiv = document.getElementById('scene-thumb-' + sceneIdx);
+  if (thumbDiv) thumbDiv.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;"><div class="spinner" style="width:18px;height:18px;border-width:2px;"></div></div>';
+
+  try {
+    const res = await apiFetch('/api/video/compose/regenerate-scene', {
+      method: 'POST',
+      body: JSON.stringify({ job_id: composeJobId, scene_index: sceneIdx })
+    });
+    if (res.success) {
+      if (thumbDiv) thumbDiv.innerHTML = `<img src="${res.web_path}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover;">
+        <div class="scene-thumb-overlay">
+          <button class="scene-action-btn" onclick="regenScene(${sceneIdx})"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg></button>
+          <button class="scene-action-btn" onclick="uploadSceneImage(${sceneIdx})"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>
+        </div>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:3px 5px;font-size:9px;color:#fff;font-weight:600;">S${sceneIdx+1}</div>`;
+      _showRerenderBtn();
+      showToast('Scene ' + (sceneIdx+1) + ' regenerated', 'success');
+    } else {
+      showToast('Failed: ' + res.error, 'error');
+      if (thumbDiv) thumbDiv.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:9px;color:#ef4444;">Failed</div>';
+    }
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+
+function uploadSceneImage(sceneIdx) {
+  const input = document.getElementById('scene-file-' + sceneIdx);
+  if (input) input.click();
+}
+
+async function handleSceneUpload(sceneIdx, input) {
+  if (!input.files.length || !composeJobId) return;
+  const thumbDiv = document.getElementById('scene-thumb-' + sceneIdx);
+  if (thumbDiv) thumbDiv.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;"><div class="spinner" style="width:18px;height:18px;border-width:2px;"></div></div>';
+
+  const fd = new FormData();
+  fd.append('job_id', composeJobId);
+  fd.append('scene_index', sceneIdx);
+  fd.append('image', input.files[0]);
+
+  try {
+    const res = await fetch('/api/video/compose/upload-scene', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.success) {
+      if (thumbDiv) thumbDiv.innerHTML = `<img src="${data.web_path}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover;">
+        <div class="scene-thumb-overlay">
+          <button class="scene-action-btn" onclick="regenScene(${sceneIdx})"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg></button>
+          <button class="scene-action-btn" onclick="uploadSceneImage(${sceneIdx})"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>
+        </div>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:3px 5px;font-size:9px;color:#fff;font-weight:600;">S${sceneIdx+1}</div>`;
+      _showRerenderBtn();
+      showToast('Scene ' + (sceneIdx+1) + ' updated', 'success');
+    } else {
+      showToast('Upload failed: ' + data.error, 'error');
+    }
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+
+function _showRerenderBtn() {
+  const btn = document.getElementById('rerender-btn');
+  if (btn) btn.style.display = '';
+}
+
+async function rerender() {
+  if (!composeJobId) return;
+  const btn = document.getElementById('rerender-btn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> Re-rendering...'; }
+
+  try {
+    const res = await apiFetch('/api/video/compose/rerender', {
+      method: 'POST',
+      body: JSON.stringify({ job_id: composeJobId })
+    });
+    if (res.success) {
+      // Poll for completion (reuses the same job_id)
+      showToast('Re-render started...', 'info');
+      _pollComposeJob();
+    } else {
+      showToast('Re-render failed: ' + res.error, 'error');
+      if (btn) { btn.disabled = false; btn.innerHTML = 'Re-render Video with Updated Scenes'; }
+    }
+  } catch(e) {
+    showToast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.innerHTML = 'Re-render Video with Updated Scenes'; }
+  }
 }
 
 function _composeError(msg) {
   const output = document.getElementById('compose-output-area');
   output.innerHTML = `
     <div class="empty-state">
-      <div class="empty-state-icon">❌</div>
+      <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
       <div class="empty-state-title">Composition Failed</div>
       <div class="empty-state-desc" style="max-width:300px;">${escapeHtml(msg)}</div>
     </div>`;

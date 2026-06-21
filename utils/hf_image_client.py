@@ -15,14 +15,23 @@ HF_API_URL = "https://router.huggingface.co/hf-inference/models/black-forest-lab
 
 # Style modifier lookup — prepended to every prompt
 STYLE_PREFIXES = {
-    "cinematic":   "cinematic film photography, dramatic lighting, shallow depth of field, 4K HDR, professional color grade,",
-    "corporate":   "clean professional corporate photography, bright soft lighting, modern office environment, sharp focus,",
-    "documentary": "photojournalistic documentary style, authentic candid, natural lighting, editorial photography,",
-    "animated":    "clean vector illustration, flat design, vibrant bold colors, modern infographic style,",
+    "cinematic":   "cinematic film photography, dramatic chiaroscuro lighting, shallow depth of field f/1.8, 8K HDR, anamorphic lens flare, Kodak film grain, professional color grade,",
+    "corporate":   "clean professional corporate photography, bright diffused natural lighting, modern minimalist office environment, tack sharp focus, 8K commercial photography,",
+    "documentary": "photojournalistic documentary, authentic candid moment, Leica reportage style, natural available light, 8K editorial photography, National Geographic quality,",
+    "animated":    "clean vector illustration, flat design, vibrant bold colors, modern infographic style, Behance featured, high fidelity artwork,",
 }
 
-# Negative guidance keywords (injected as negative_prompt)
-NEGATIVE_PROMPT = "text, words, letters, watermark, logo, blur, low quality, distorted, ugly, nsfw"
+# Quality suffix appended to every prompt — critical for FLUX output quality
+QUALITY_SUFFIX = (
+    ", ultra-high quality, 8K resolution, sharp focus, highly detailed, "
+    "professional photography, award-winning composition, masterful lighting"
+)
+
+# Negative guidance — keep concise (FLUX schnell has limited negative prompt support)
+NEGATIVE_PROMPT = (
+    "text, words, letters, watermark, blurry, pixelated, low resolution, "
+    "cartoon, anime, distorted, disfigured, low quality, noise, grain, overexposed"
+)
 
 
 def generate_image(
@@ -30,7 +39,7 @@ def generate_image(
     style: str = "cinematic",
     width: int = 1024,
     height: int = 576,
-    steps: int = 4,
+    steps: int = 8,
 ) -> dict:
     """Generate a single image via HF free inference API.
 
@@ -40,7 +49,7 @@ def generate_image(
         return {"success": False, "error": "HF_TOKEN not configured"}
 
     style_prefix = STYLE_PREFIXES.get(style, STYLE_PREFIXES["cinematic"])
-    full_prompt = f"{style_prefix} {prompt}. No text, no words in the image."
+    full_prompt = f"{style_prefix} {prompt}{QUALITY_SUFFIX}. No text, no words, no letters in the image."
 
     try:
         headers = {
@@ -53,7 +62,7 @@ def generate_image(
                 "width": width,
                 "height": height,
                 "num_inference_steps": steps,
-                "guidance_scale": 3.5,
+                "guidance_scale": 7.5,
                 "negative_prompt": NEGATIVE_PROMPT,
             },
         }

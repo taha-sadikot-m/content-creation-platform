@@ -158,6 +158,23 @@ def api_brand_scrape():
         return jsonify({"success": False, "error": str(e)})
 
 
+@app.route("/api/brand/analyze-text", methods=["POST"])
+def api_brand_analyze_text():
+    """Extract brand intelligence from pasted text (About page, brochure copy, etc.)"""
+    try:
+        data = request.get_json(force=True, silent=True) or {}
+        text = (data.get("text") or "").strip()
+        if not text:
+            return jsonify({"success": False, "error": "No text provided"})
+        if _gemini_client is None:
+            return jsonify({"success": False, "error": "Gemini AI is not available"})
+        intelligence = _gemini_client.extract_brand_intelligence(text, company_name="")
+        return jsonify({"success": True, "data": intelligence})
+    except Exception as e:
+        app.logger.error(f"Brand text-analyze error: {traceback.format_exc()}")
+        return jsonify({"success": False, "error": str(e)})
+
+
 @app.route("/api/brand/save", methods=["POST"])
 def api_brand_save():
     try:
@@ -226,7 +243,7 @@ def api_brand_save():
                 logo_name = f"logo_{uuid.uuid4().hex[:8]}{ext}"
                 logo_path = config.LOGO_DIR / logo_name
                 logo_file.save(str(logo_path))
-                brand_data["logo_path"] = str(logo_path)
+                brand_data["logo_path"] = str(logo_path).replace("\\", "/").replace("\\", "/")
                 # Extract colors from logo
                 if not form.get("brand_colors"):
                     from utils.color_extractor import extract_colors_from_file
@@ -511,13 +528,19 @@ def api_images_generate():
         }
         w, h = platform_size.get(platform, (1024, 1024))
 
+        from utils.image_utils import enrich_image_prompt, overlay_logo
+        enriched_desc = enrich_image_prompt(description, brand)
+
         images = []
         for i in range(num_images):
-            result = hf_gen(description, style=style, width=w, height=h)
+            result = hf_gen(enriched_desc, style=style, width=w, height=h)
             if result.get("success"):
                 # Move from temp → images dir so it persists
                 dest = config.IMAGE_DIR / result["filename"]
                 shutil.copy2(result["filepath"], dest)
+                # Overlay brand logo (best-effort, non-fatal)
+                if brand and brand.get("logo_path"):
+                    overlay_logo(str(dest), brand["logo_path"])
                 web_path = f"/static/uploads/images/{result['filename']}"
                 img_meta = {"web_path": web_path, "filename": result["filename"], "success": True}
                 images.append(img_meta)
@@ -615,6 +638,8 @@ Return ONLY valid JSON — no markdown, no explanation:
         w, h = platform_size.get(platform, (1024, 1024))
 
         from utils.hf_image_client import generate_image as hf_gen
+        from utils.image_utils import enrich_image_prompt, overlay_logo
+        image_prompt = enrich_image_prompt(image_prompt, brand)
         img_result = hf_gen(image_prompt, style=style, width=w, height=h)
 
         if not img_result["success"]:
@@ -623,6 +648,9 @@ Return ONLY valid JSON — no markdown, no explanation:
         # Move from temp → images dir
         dest = config.IMAGE_DIR / img_result["filename"]
         shutil.copy2(img_result["filepath"], dest)
+        # Overlay brand logo (best-effort, non-fatal)
+        if brand and brand.get("logo_path"):
+            overlay_logo(str(dest), brand["logo_path"])
         web_path = f"/static/uploads/images/{img_result['filename']}"
 
         # Build full caption string
@@ -738,14 +766,18 @@ Return ONLY a valid JSON array (no markdown, no explanation):
         w, h = platform_size.get(platform, (1024, 538))
 
         from utils.hf_image_client import generate_image as hf_gen
+        from utils.image_utils import enrich_image_prompt, overlay_logo
 
         results = []
         for post in posts_data[:num_posts]:
             try:
-                img_result = hf_gen(post.get("image_prompt", topic), style=style, width=w, height=h)
+                raw_img_prompt = enrich_image_prompt(post.get("image_prompt", topic), brand)
+                img_result = hf_gen(raw_img_prompt, style=style, width=w, height=h)
                 if img_result["success"]:
                     dest = config.IMAGE_DIR / img_result["filename"]
                     shutil.copy2(img_result["filepath"], dest)
+                    if brand and brand.get("logo_path"):
+                        overlay_logo(str(dest), brand["logo_path"])
                     web_path = f"/static/uploads/images/{img_result['filename']}"
                 else:
                     web_path = None
@@ -1069,51 +1101,106 @@ _compose_jobs: dict = {}
 
 def _run_compose_job(job_id: str, script: str, audio_web_path: str | None,
                      style: str, scene_count: int, brand: dict | None) -> None:
-    """Background thread: generate images → compose video."""
-    def _progress(msg: str):
+    """Background thread: generate images -> compose video."""
+    def _progress(msg: str, stage: int = None, images_done: int = None):
         _compose_jobs[job_id]["progress"] = msg
+        if stage is not None:
+            _compose_jobs[job_id]["stage"] = stage
+        if images_done is not None:
+            _compose_jobs[job_id]["images_done"] = images_done
         print(f"[compose:{job_id[:6]}] {msg}")
 
     try:
         _compose_jobs[job_id]["status"] = "running"
+        _compose_jobs[job_id]["stage"] = 1
+        _compose_jobs[job_id]["images_done"] = 0
+        _compose_jobs[job_id]["images_total"] = scene_count
 
-        # ── 1. Generate scene prompts via Gemini ──────────────────────────────
-        _progress("Generating scene descriptions...")
-        style_desc = {
-            "cinematic":   "cinematic film photography, dramatic lighting, 4K",
-            "corporate":   "clean professional corporate photography, modern office",
-            "documentary": "documentary photojournalism, authentic, natural light",
-            "animated":    "clean vector flat illustration, vibrant bold colors",
-        }.get(style, "cinematic photography")
-
-        scene_prompt_request = f"""You are a video director. Based on this script, create {scene_count} visual scene descriptions for an AI image generator.
-
-SCRIPT:
-{script[:2000]}
-
-Return ONLY valid JSON — no markdown fences, no explanation:
-{{
-  "scenes": [
-    {{"prompt": "detailed image gen prompt, no text/words in image, {style_desc}", "caption": "short 6-word caption"}},
-    ... exactly {scene_count} items
-  ]
-}}
-
-Rules for each prompt:
-- Describe: subject, setting, lighting, camera angle, mood
-- Style: {style_desc}
-- NEVER include text, words, watermarks in the image
-- Make each scene visually distinct
-- Prompts should tell the story arc of the script
-"""
-        raw = _gemini_client.generate_text(scene_prompt_request, brand=brand, temperature=0.7)
+        # ── 1. Generate scene prompts via Gemini (script-segmented) ────────────
+        _progress("Planning visual scenes from voiceover script...", stage=1)
 
         import re, json as _json
-        # Extract JSON
-        m = re.search(r'\{[\s\S]*\}', raw)
-        if not m:
-            raise ValueError(f"Gemini did not return valid JSON: {raw[:200]}")
-        scene_data = _json.loads(m.group(0))
+
+        STYLE_GUIDES = {
+            "cinematic":   "cinematic film photography, dramatic chiaroscuro lighting, shallow depth of field f/1.8, anamorphic lens compression, Kodak film aesthetic",
+            "corporate":   "clean professional commercial photography, bright diffused studio lighting, modern minimalist environment, sharp focus throughout",
+            "documentary": "photojournalistic documentary, authentic candid moment, Leica reportage style, natural available light, editorial quality",
+            "animated":    "clean vector illustration, flat design, vibrant bold colors, modern infographic style, Behance-featured artwork",
+        }
+        style_guide = STYLE_GUIDES.get(style, STYLE_GUIDES["cinematic"])
+
+        # Split script into scene_count timed segments so each image matches voiceover
+        words = script.split()
+        total_words = len(words)
+        wps = max(1, total_words // scene_count)
+        segments = []
+        for i in range(scene_count):
+            start = i * wps
+            end = start + wps if i < scene_count - 1 else total_words
+            segments.append(" ".join(words[start:end]))
+
+        # Build segment list for Gemini
+        segments_json = _json.dumps([
+            {"scene": i + 1, "narration": seg} for i, seg in enumerate(segments)
+        ], ensure_ascii=False)
+
+        scene_prompt_request = f"""You are a world-class film director and AI image prompt engineer.
+
+A narrator will speak the following script segments, one per scene. For each segment, create the PERFECT visual scene that will be shown on screen WHILE those words are being spoken — the image must directly illustrate the narration.
+
+STYLE: {style_guide}
+TOTAL SCENES: {scene_count}
+
+SCRIPT SEGMENTS (one per scene):
+{segments_json}
+
+PROMPT RULES:
+- Structure: [shot type] of [specific subject doing something], [detailed environment], [lighting direction and quality], [color temperature], [depth of field], [mood/atmosphere]
+- Shot types: Close-up, Medium shot, Wide establishing shot, Over-the-shoulder, Low-angle, Bird's-eye view
+- Be specific: not "a professional" but "a confident 45-year-old executive in a navy suit"
+- NEVER mention text, words, letters, signs, screens with text, or watermarks
+- Each scene visually distinct — vary shot type, lighting, subject, environment
+- Prompt must directly visualize what is being narrated in that segment
+
+Return ONLY valid JSON, no markdown:
+{{
+  "scenes": [
+    {{
+      "scene": 1,
+      "prompt": "Hyper-specific FLUX image generation prompt, {style_guide}",
+      "caption": "6-word scene caption"
+    }}
+  ]
+}}
+Exactly {scene_count} scene objects.
+"""
+        raw = _gemini_client.generate_text(scene_prompt_request, brand=brand, temperature=0.65)
+
+        # Strip markdown fences, extract JSON robustly
+        raw_clean = re.sub(r'```(?:json)?\s*|\s*```', '', raw).strip()
+        scene_data = None
+        # Try full parse first
+        try:
+            m = re.search(r'\{[\s\S]*\}', raw_clean)
+            if m:
+                scene_data = _json.loads(m.group(0))
+        except _json.JSONDecodeError:
+            pass
+        # Fallback: try to salvage a partial scenes array
+        if not scene_data:
+            arr_m = re.search(r'"scenes"\s*:\s*(\[[\s\S]*)', raw_clean)
+            if arr_m:
+                try:
+                    # Close truncated array gracefully
+                    partial = arr_m.group(1).rstrip().rstrip(',')
+                    if not partial.endswith(']'):
+                        partial += ']'
+                    scenes = _json.loads(partial)
+                    scene_data = {"scenes": scenes}
+                except Exception:
+                    pass
+        if not scene_data:
+            raise ValueError(f"Gemini did not return valid JSON: {raw[:300]}")
         scenes = scene_data.get("scenes", [])
         if not scenes:
             raise ValueError("Gemini returned empty scenes list")
@@ -1121,8 +1208,15 @@ Rules for each prompt:
         while len(scenes) < scene_count:
             scenes.append(scenes[-1])
         scenes = scenes[:scene_count]
+        # Normalize: ensure each scene has prompt and caption keys
+        for s in scenes:
+            if "prompt" not in s:
+                s["prompt"] = s.get("description", "cinematic scene")
+            if "caption" not in s:
+                s["caption"] = f"Scene {s.get('scene', '')}"
 
         _compose_jobs[job_id]["scenes"] = scenes
+        _compose_jobs[job_id]["segments"] = segments  # store for per-scene regen
 
         # ── 2. Generate images via HF FLUX.1-schnell ─────────────────────────
         from utils.hf_image_client import generate_image
@@ -1130,15 +1224,38 @@ Rules for each prompt:
 
         image_paths = []
         for i, scene in enumerate(scenes):
-            _progress(f"Generating image {i + 1} of {scene_count}...")
-            result = generate_image(scene["prompt"], style=style)
+            _progress(f"Generating image {i + 1} of {scene_count}...", stage=2, images_done=i)
+            enriched_prompt = scene["prompt"]
+            if brand:
+                try:
+                    from utils.image_utils import enrich_image_prompt
+                    enriched_prompt = enrich_image_prompt(enriched_prompt, brand)
+                except Exception:
+                    pass
+            result = generate_image(enriched_prompt, style=style, width=1280, height=720)
             if result["success"]:
                 image_paths.append(result["filepath"])
+                _compose_jobs[job_id]["images_done"] = i + 1
+                # Store web-accessible copy in images dir for scene preview & regen
+                try:
+                    import shutil as _shutil
+                    scene_name = f"scene_{job_id[:8]}_{i:02d}.jpg"
+                    scene_dest = config.IMAGE_DIR / scene_name
+                    _shutil.copy2(result["filepath"], scene_dest)
+                    scene["image_web_path"] = f"/static/uploads/images/{scene_name}"
+                    scene["image_fs_path"]  = str(scene_dest)
+                    _compose_jobs[job_id]["scenes"] = scenes  # update with paths
+                except Exception:
+                    pass
             else:
-                # Fallback: plain gradient with caption text
-                _progress(f"Image {i+1} failed, using placeholder: {result['error']}")
+                _progress(f"Image {i+1} failed — using placeholder", stage=2, images_done=i+1)
                 placeholder = generate_placeholder_image(scene.get("caption", "Scene"))
                 image_paths.append(placeholder)
+                scene["image_web_path"] = ""
+                scene["image_fs_path"]  = placeholder
+
+        # Store final image_paths for rerender/replacement
+        _compose_jobs[job_id]["image_paths"] = image_paths
 
         if not any(Path(p).exists() for p in image_paths):
             raise ValueError("All image generations failed")
@@ -1154,7 +1271,7 @@ Rules for each prompt:
                 audio_fs_path = str(candidate)
 
         # ── 4. Compose video ──────────────────────────────────────────────────
-        _progress("Composing video with Ken Burns effects...")
+        _progress("Composing video with Ken Burns effects...", stage=3, images_done=scene_count)
         from utils.video_composer import compose_video
 
         out_filename = f"composed_{uuid.uuid4().hex[:8]}.mp4"
@@ -1221,6 +1338,8 @@ def api_video_compose():
     _compose_jobs[job_id] = {
         "status": "starting",
         "progress": "Starting...",
+        "style": style,
+        "audio_web_path": data.get("audio_path", ""),
         "result": None,
         "error": None,
         "scenes": [],
@@ -1243,6 +1362,181 @@ def api_video_compose_status(job_id: str):
     if not job:
         return jsonify({"success": False, "error": "Job not found"})
     return jsonify({"success": True, **job})
+
+
+@app.route("/api/video/compose/regenerate-scene", methods=["POST"])
+def api_video_regenerate_scene():
+    """Regenerate a single scene image without rerunning the whole pipeline."""
+    data    = request.get_json(force=True, silent=True) or {}
+    job_id  = data.get("job_id", "")
+    scene_i = int(data.get("scene_index", 0))
+    custom_prompt = data.get("prompt", "").strip()
+
+    job = _compose_jobs.get(job_id)
+    if not job:
+        return jsonify({"success": False, "error": "Job not found — generate video first"})
+
+    scenes      = job.get("scenes", [])
+    image_paths = job.get("image_paths", [])
+    style       = job.get("style", "cinematic")
+    brand       = get_active_brand()
+
+    if scene_i < 0 or scene_i >= len(scenes):
+        return jsonify({"success": False, "error": f"Scene index {scene_i} out of range"})
+
+    try:
+        from utils.hf_image_client import generate_image
+
+        prompt = custom_prompt or scenes[scene_i].get("prompt", "cinematic scene")
+        if brand:
+            from utils.image_utils import enrich_image_prompt
+            prompt = enrich_image_prompt(prompt, brand)
+
+        result = generate_image(prompt, style=style, width=1280, height=720)
+        if not result["success"]:
+            return jsonify({"success": False, "error": result["error"]})
+
+        # Overwrite the stored scene image
+        import shutil
+        scene_name = f"scene_{job_id[:8]}_{scene_i:02d}.jpg"
+        scene_dest = config.IMAGE_DIR / scene_name
+        shutil.copy2(result["filepath"], scene_dest)
+        web_path = f"/static/uploads/images/{scene_name}"
+
+        # Update job state
+        scenes[scene_i]["image_web_path"] = web_path
+        scenes[scene_i]["image_fs_path"]  = str(scene_dest)
+        if scene_i < len(image_paths):
+            image_paths[scene_i] = str(scene_dest)
+        else:
+            image_paths.append(str(scene_dest))
+
+        _compose_jobs[job_id]["scenes"]      = scenes
+        _compose_jobs[job_id]["image_paths"] = image_paths
+
+        return jsonify({"success": True, "web_path": web_path, "scene_index": scene_i})
+
+    except Exception as e:
+        app.logger.error(traceback.format_exc())
+        return jsonify({"success": False, "error": str(e)})
+
+
+@app.route("/api/video/compose/upload-scene", methods=["POST"])
+def api_video_upload_scene():
+    """Replace a scene image with a user-uploaded file."""
+    job_id  = request.form.get("job_id", "")
+    scene_i = int(request.form.get("scene_index", 0))
+
+    job = _compose_jobs.get(job_id)
+    if not job:
+        return jsonify({"success": False, "error": "Job not found"})
+
+    if "image" not in request.files:
+        return jsonify({"success": False, "error": "No image file provided"})
+
+    file = request.files["image"]
+    if not file.filename:
+        return jsonify({"success": False, "error": "Empty filename"})
+
+    scenes      = job.get("scenes", [])
+    image_paths = job.get("image_paths", [])
+
+    if scene_i < 0 or scene_i >= len(scenes):
+        return jsonify({"success": False, "error": f"Scene index {scene_i} out of range"})
+
+    try:
+        ext        = Path(secure_filename(file.filename)).suffix.lower() or ".jpg"
+        scene_name = f"scene_{job_id[:8]}_{scene_i:02d}{ext}"
+        scene_dest = config.IMAGE_DIR / scene_name
+        file.save(str(scene_dest))
+        web_path = f"/static/uploads/images/{scene_name}"
+
+        scenes[scene_i]["image_web_path"] = web_path
+        scenes[scene_i]["image_fs_path"]  = str(scene_dest)
+        if scene_i < len(image_paths):
+            image_paths[scene_i] = str(scene_dest)
+        else:
+            image_paths.append(str(scene_dest))
+
+        _compose_jobs[job_id]["scenes"]      = scenes
+        _compose_jobs[job_id]["image_paths"] = image_paths
+
+        return jsonify({"success": True, "web_path": web_path, "scene_index": scene_i})
+
+    except Exception as e:
+        app.logger.error(traceback.format_exc())
+        return jsonify({"success": False, "error": str(e)})
+
+
+@app.route("/api/video/compose/rerender", methods=["POST"])
+def api_video_rerender():
+    """Re-compose video from existing scene images (no AI image regen)."""
+    data   = request.get_json(force=True, silent=True) or {}
+    job_id = data.get("job_id", "")
+
+    job = _compose_jobs.get(job_id)
+    if not job:
+        return jsonify({"success": False, "error": "Job not found"})
+
+    image_paths = job.get("image_paths", [])
+    scenes      = job.get("scenes", [])
+    style       = job.get("style", "cinematic")
+
+    if not image_paths:
+        return jsonify({"success": False, "error": "No scene images available"})
+
+    # Reset job to running state
+    _compose_jobs[job_id]["status"]   = "running"
+    _compose_jobs[job_id]["stage"]    = 3
+    _compose_jobs[job_id]["progress"] = "Re-composing video..."
+    _compose_jobs[job_id]["result"]   = None
+
+    brand = get_active_brand()
+
+    def _do_rerender():
+        try:
+            audio_web_path = job.get("audio_web_path")
+            audio_fs_path  = None
+            if audio_web_path:
+                filename = Path(audio_web_path).name
+                candidate = config.TEMP_DIR / filename
+                if candidate.exists():
+                    audio_fs_path = str(candidate)
+
+            _compose_jobs[job_id]["progress"] = "Composing video with Ken Burns effects..."
+            from utils.video_composer import compose_video
+
+            out_filename = f"composed_{uuid.uuid4().hex[:8]}.mp4"
+            out_path     = str(config.VIDEO_DIR / out_filename)
+
+            result = compose_video(
+                image_paths=image_paths,
+                audio_path=audio_fs_path,
+                output_path=out_path,
+                captions=[s.get("caption", "") for s in scenes],
+                on_progress=lambda msg: _compose_jobs[job_id].update({"progress": msg}),
+            )
+
+            if not result["success"]:
+                raise ValueError(result["error"])
+
+            web_path = f"/static/uploads/videos/{out_filename}"
+            _compose_jobs[job_id]["status"]   = "completed"
+            _compose_jobs[job_id]["stage"]    = 3
+            _compose_jobs[job_id]["progress"] = "Done!"
+            _compose_jobs[job_id]["result"]   = {
+                "web_path":    web_path,
+                "duration":    result.get("duration"),
+                "scene_count": len(scenes),
+                "scenes":      scenes,
+            }
+        except Exception as e:
+            _compose_jobs[job_id]["status"] = "failed"
+            _compose_jobs[job_id]["error"]  = str(e)
+
+    import threading
+    threading.Thread(target=_do_rerender, daemon=True).start()
+    return jsonify({"success": True, "job_id": job_id, "message": "Re-render started"})
 
 
 # ─────────────────────── API: REPURPOSE ───────────────────────────────────────

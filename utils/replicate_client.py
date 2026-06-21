@@ -106,11 +106,18 @@ def generate_video(
     model_id  = model_cfg["id"]
     res       = resolution or model_cfg["default_resolution"]
 
-    # Enrich prompt with brand voice if available
+    # Enrich prompt with brand visual identity (logo analysis + colors) and voice
     if brand:
+        try:
+            from utils.brand_visual import get_brand_visual_suffix
+            visual_suffix = get_brand_visual_suffix(brand)
+            if visual_suffix:
+                prompt = f"{prompt}, {visual_suffix}"
+        except Exception:
+            pass
         tone = brand.get("voice_description", "")
         if tone:
-            prompt = f"{prompt}. Style: {tone[:120]}"
+            prompt = f"{prompt}. Visual tone: {tone[:100]}"
 
     try:
         headers = _get_headers()

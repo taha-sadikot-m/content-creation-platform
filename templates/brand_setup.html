@@ -4,28 +4,18 @@
 
 {% block content %}
 <style>
-/* ── Brand Setup Layout ──────────────────────────────────────────────── */
+/* ── Brand Setup ─────────────────────────────────────────────────────────── */
 .bs-layout {
   display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 20px;
-  height: calc(100vh - 148px);
+  grid-template-columns: 1fr 300px;
+  gap: 18px;
+  height: calc(100vh - 210px);
   overflow: hidden;
 }
-.bs-left {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  gap: 0;
-}
-.bs-right {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+.bs-left  { display: flex; flex-direction: column; overflow: hidden; gap: 0; }
+.bs-right { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 
-/* ── Compact page header ─────────────────────────────────────────────── */
+/* ── Page header ──────────────────────────────────────────────────────────── */
 .bs-header {
   display: flex;
   align-items: center;
@@ -33,258 +23,219 @@
   padding: 0 0 14px 0;
   flex-shrink: 0;
 }
-.bs-header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.bs-header-title {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text-primary);
-}
+.bs-header-left    { display: flex; align-items: center; gap: 10px; }
+.bs-header-title   { font-size: 18px; font-weight: 800; color: var(--text); }
 .bs-brand-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 10px;
-  background: var(--green-light, #f0fdf4);
-  border: 1px solid var(--green-border, #86efac);
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #047857;
+  background: #f0fdf4; border: 1px solid #86efac;
+  border-radius: 99px; font-size: 12px; font-weight: 700; color: #047857;
 }
 .bs-brand-badge.inactive {
-  background: var(--surface-2, #f1f5f9);
-  border-color: var(--border);
-  color: var(--text-muted);
+  background: var(--surface-2, #f1f5f9); border-color: var(--border); color: var(--text-muted);
 }
 
-/* ── Tab bar ─────────────────────────────────────────────────────────── */
-.bs-tabs {
-  display: flex;
-  gap: 2px;
-  border-bottom: 2px solid var(--border);
+/* ── Smart Import Banner ──────────────────────────────────────────────────── */
+.import-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 20px;
+  margin-bottom: 16px;
   flex-shrink: 0;
-  margin-bottom: 0;
+}
+.import-banner-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+}
+.import-banner-title {
+  font-size: 13px; font-weight: 800; color: var(--text);
+}
+.import-banner-sub {
+  font-size: 12px; color: var(--text-muted); margin-left: auto;
+}
+.import-methods {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: start;
+  gap: 0;
+}
+.import-divider {
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 14px; padding-top: 26px;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+}
+.import-method-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px;
+  display: flex; align-items: center; gap: 5px;
+}
+.import-url-row  { display: flex; gap: 8px; }
+.import-url-row .input { flex: 1; }
+.import-doc-zone {
+  border: 1.5px dashed var(--border);
+  border-radius: var(--r);
+  padding: 10px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  font-size: 12px; color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 38px;
+}
+.import-doc-zone:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.import-text-area { width: 100%; resize: none; font-size: 12px; min-height: 66px; }
+.import-progress {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: var(--accent-light);
+  border-radius: var(--r);
+  border: 1px solid rgba(209,80,0,0.15);
+}
+.import-progress-inner { display: flex; align-items: center; gap: 10px; }
+.import-progress-bar-wrap { flex: 1; height: 4px; background: rgba(209,80,0,0.15); border-radius: 2px; overflow: hidden; }
+.import-progress-bar { height: 100%; width: 0%; background: var(--accent); border-radius: 2px; transition: width 0.6s ease; }
+.import-progress-label { font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+/* ── Tab bar ──────────────────────────────────────────────────────────────── */
+.bs-tabs {
+  display: flex; gap: 2px;
+  border-bottom: 2px solid var(--border);
+  flex-shrink: 0; margin-bottom: 0;
 }
 .bs-tab {
-  padding: 10px 18px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-muted);
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
+  padding: 10px 16px; font-size: 13px; font-weight: 700;
+  color: var(--text-muted); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -2px;
   transition: all var(--t-fast);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  user-select: none;
+  display: flex; align-items: center; gap: 6px; user-select: none;
 }
-.bs-tab:hover { color: var(--text-primary); }
-.bs-tab.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
+.bs-tab:hover { color: var(--text); }
+.bs-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-/* ── Tab panels ──────────────────────────────────────────────────────── */
-.bs-panels {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-.bs-panel { display: none; padding: 18px 0; }
+/* ── Tab panels ───────────────────────────────────────────────────────────── */
+.bs-panels { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.bs-panel  { display: none; padding: 18px 0; }
 .bs-panel.active { display: block; }
 
-/* ── Form layout helpers ─────────────────────────────────────────────── */
-.bs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.bs-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+/* ── Form helpers ─────────────────────────────────────────────────────────── */
+.bs-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .bs-section {
-  margin-bottom: 18px;
-  padding-bottom: 18px;
+  margin-bottom: 18px; padding-bottom: 18px;
   border-bottom: 1px solid var(--border);
 }
 .bs-section:last-child { border-bottom: none; margin-bottom: 0; }
 .bs-section-title {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-muted);
-  margin-bottom: 12px;
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 12px;
 }
 
-/* ── Logo drop zone ──────────────────────────────────────────────────── */
+/* ── Logo drop zone ───────────────────────────────────────────────────────── */
 .logo-zone {
-  border: 2px dashed var(--border);
-  border-radius: var(--r-lg);
-  padding: 16px;
-  text-align: center;
-  cursor: pointer;
+  border: 2px dashed var(--border); border-radius: var(--r-lg);
+  padding: 14px; text-align: center; cursor: pointer;
   transition: border-color var(--t-fast), background var(--t-fast);
 }
 .logo-zone:hover { border-color: var(--accent); background: var(--accent-light); }
 
-/* ── Sliders ─────────────────────────────────────────────────────────── */
+/* ── Sliders ──────────────────────────────────────────────────────────────── */
 .bs-sliders { display: flex; flex-direction: column; gap: 12px; }
-.bs-slider-row {
-  display: grid;
-  grid-template-columns: 80px 1fr 36px;
-  align-items: center;
-  gap: 10px;
-}
+.bs-slider-row { display: grid; grid-template-columns: 80px 1fr 36px; align-items: center; gap: 10px; }
 .bs-slider-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
-.bs-slider-val {
-  font-size: 11px;
-  font-weight: 700;
-  text-align: right;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
+.bs-slider-val   { font-size: 11px; font-weight: 700; text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
 input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-/* ── Scrape bar ──────────────────────────────────────────────────────── */
-.scrape-row {
-  display: flex;
-  gap: 10px;
-}
-.scrape-row .input { flex: 1; }
-
-/* ── Doc list ────────────────────────────────────────────────────────── */
-.doc-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  background: var(--surface);
-  font-size: 13px;
-}
-
-/* ── Brand kit (right column) ────────────────────────────────────────── */
-.bk-card {
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  background: var(--surface);
-}
-.bk-header {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2, #f8fafc);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.bk-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
-.bk-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-.bk-logo-row { display: flex; align-items: center; gap: 12px; }
-.bk-logo {
-  width: 44px; height: 44px;
-  border-radius: var(--r);
-  border: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden; flex-shrink: 0;
-  background: var(--surface-2, #f8fafc);
-}
-.bk-logo img { width: 100%; height: 100%; object-fit: contain; }
-.bk-name { font-size: 15px; font-weight: 800; color: var(--text-primary); }
-.bk-url { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
-.bk-section-label {
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-muted);
-  margin-bottom: 6px;
-}
-.bk-colors { display: flex; gap: 6px; flex-wrap: wrap; }
-.bk-color { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); box-shadow: 0 0 0 1px var(--border); }
-.bk-voice { display: flex; flex-direction: column; gap: 6px; }
-.bk-voice-row { display: flex; align-items: center; gap: 8px; }
-.bk-voice-label { font-size: 11px; color: var(--text-muted); width: 60px; flex-shrink: 0; }
-.bk-voice-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
-.bk-voice-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s ease; }
-.bk-voice-num { font-size: 10px; font-weight: 700; color: var(--accent); width: 24px; text-align: right; }
-.bk-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.bk-pill {
-  padding: 3px 8px;
-  background: var(--accent-light, #ede9fe);
-  color: var(--accent);
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 700;
-}
-.bk-empty {
-  padding: 32px 16px;
-  text-align: center;
-}
-.bk-empty-icon { font-size: 28px; margin-bottom: 8px; }
-.bk-empty-text { font-size: 13px; color: var(--text-muted); }
-
-/* ── Action footer ───────────────────────────────────────────────────── */
-.bs-footer {
-  display: flex;
-  gap: 10px;
-  padding: 14px 0 0;
-  border-top: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-/* ── Tag input ───────────────────────────────────────────────────────── */
+/* ── Tag input ────────────────────────────────────────────────────────────── */
 .tag-input-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: flex; flex-wrap: wrap; gap: 6px;
   padding: 8px 10px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--r);
-  background: var(--surface);
-  cursor: text;
-  min-height: 40px;
-  align-items: center;
-  transition: border-color var(--t-fast);
+  border: 1.5px solid var(--border); border-radius: var(--r);
+  background: var(--surface); cursor: text; min-height: 40px;
+  align-items: center; transition: border-color var(--t-fast);
 }
 .tag-input-wrap:focus-within { border-color: var(--accent); }
 .tag-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  display: inline-flex; align-items: center; gap: 4px;
   padding: 2px 8px 2px 10px;
-  background: var(--accent-light, #ede9fe);
-  color: var(--accent);
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 700;
+  background: var(--accent-light); color: var(--accent);
+  border-radius: 99px; font-size: 12px; font-weight: 700;
 }
-.tag-chip button {
-  background: none; border: none; cursor: pointer;
-  color: var(--accent); font-size: 14px; line-height: 1; padding: 0;
+.tag-chip button { background:none; border:none; cursor:pointer; color:var(--accent); font-size:14px; line-height:1; padding:0; }
+.tag-text-input { border:none; outline:none; background:transparent; font-size:13px; color:var(--text); min-width:120px; flex:1; }
+
+/* ── Brand Kit (right column) ─────────────────────────────────────────────── */
+.bk-card { border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; background:var(--surface); }
+.bk-header {
+  padding:14px 16px; border-bottom:1px solid var(--border);
+  background:var(--surface-2,#f8fafc);
+  display:flex; align-items:center; justify-content:space-between;
 }
-.tag-text-input {
-  border: none; outline: none; background: transparent;
-  font-size: 13px; color: var(--text-primary);
-  min-width: 120px; flex: 1;
+.bk-title { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
+.bk-body  { padding:16px; display:flex; flex-direction:column; gap:14px; }
+.bk-logo-row { display:flex; align-items:center; gap:12px; }
+.bk-logo {
+  width:44px; height:44px; border-radius:var(--r);
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; flex-shrink:0; background:var(--surface-2,#f8fafc);
+}
+.bk-logo img { width:100%; height:100%; object-fit:contain; }
+.bk-name { font-size:15px; font-weight:800; color:var(--text); }
+.bk-url  { font-size:11px; color:var(--text-muted); margin-top:1px; }
+.bk-section-label {
+  font-size:10px; font-weight:800; text-transform:uppercase;
+  letter-spacing:0.07em; color:var(--text-muted); margin-bottom:6px;
+}
+.bk-colors { display:flex; gap:6px; flex-wrap:wrap; }
+.bk-color  { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,0.8); box-shadow:0 0 0 1px var(--border); }
+.bk-voice  { display:flex; flex-direction:column; gap:6px; }
+.bk-voice-row { display:flex; align-items:center; gap:8px; }
+.bk-voice-label { font-size:11px; color:var(--text-muted); width:60px; flex-shrink:0; }
+.bk-voice-bar   { flex:1; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+.bk-voice-fill  { height:100%; background:var(--accent); border-radius:2px; transition:width 0.3s ease; }
+.bk-voice-num   { font-size:10px; font-weight:700; color:var(--accent); width:24px; text-align:right; }
+.bk-pills { display:flex; flex-wrap:wrap; gap:6px; }
+.bk-pill  { padding:3px 8px; background:var(--accent-light); color:var(--accent); border-radius:99px; font-size:11px; font-weight:700; }
+.bk-empty { padding:28px 16px; text-align:center; }
+.bk-empty-text { font-size:13px; color:var(--text-muted); margin-top:10px; line-height:1.5; }
+
+/* ── Doc items (in upload feedback area) ─────────────────────────────────── */
+.doc-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px;
+  border:1px solid var(--border); border-radius:var(--r);
+  background:var(--surface); font-size:13px;
+}
+.doc-item svg { flex-shrink:0; color:var(--text-muted); }
+
+/* ── Action footer ────────────────────────────────────────────────────────── */
+.bs-footer {
+  display:flex; gap:10px; padding:14px 0 0;
+  border-top:1px solid var(--border); flex-shrink:0;
 }
 </style>
 
 <form id="brand-form" enctype="multipart/form-data">
 
-<!-- Compact header -->
+<!-- Page header -->
 <div class="bs-header">
   <div class="bs-header-left">
-    <div class="bs-header-title">🧠 Brand Intelligence</div>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    <div class="bs-header-title">Brand Intelligence</div>
     {% if brand %}
-    <span class="bs-brand-badge">✅ {{ brand.name }} — Active</span>
+    <span class="bs-brand-badge">
+      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      {{ brand.name }} — Active
+    </span>
     {% else %}
-    <span class="bs-brand-badge inactive">⚪ No brand configured</span>
+    <span class="bs-brand-badge inactive">
+      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+      No brand configured
+    </span>
     {% endif %}
   </div>
   <div style="display:flex;gap:8px;">
-    <button type="button" class="btn btn-secondary" onclick="resetForm()" id="reset-btn">Reset</button>
+    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
     <button type="button" class="btn btn-primary" onclick="saveBrand()" id="save-btn">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
       Save Brand
@@ -292,24 +243,108 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
   </div>
 </div>
 
-<!-- Main layout -->
+<!-- ══ SMART IMPORT BANNER ═════════════════════════════════════════════════ -->
+<div class="import-banner">
+  <div class="import-banner-header">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+    <span class="import-banner-title">AI Brand Import</span>
+    <span class="import-banner-sub">Paste your URL, upload a document, or type a description — AI fills all fields automatically</span>
+  </div>
+
+  <div class="import-methods">
+    <!-- Method 1: Website URL -->
+    <div>
+      <div class="import-method-label">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Website URL
+      </div>
+      <div class="import-url-row">
+        <input type="url" class="input" id="scrape-url"
+          placeholder="https://yourcompany.com"
+          value="{{ brand.website_url if brand else '' }}"
+          oninput="clearScrapeAutoTimer()"
+          onpaste="handleUrlPaste(event)"
+          style="font-size:13px;">
+        <button type="button" class="btn btn-primary" id="scrape-btn" onclick="scrapeWebsite()" style="white-space:nowrap;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <span id="scrape-btn-text">Analyze</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="import-divider">or</div>
+
+    <!-- Method 2: Document upload -->
+    <div>
+      <div class="import-method-label">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Upload Document
+      </div>
+      <div class="import-doc-zone" id="doc-drop-zone"
+        onclick="document.getElementById('doc-input').click()"
+        ondragover="event.preventDefault();this.classList.add('hover')"
+        ondragleave="this.classList.remove('hover')"
+        ondrop="event.preventDefault();this.classList.remove('hover');uploadDocs({files:event.dataTransfer.files})">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Drop PDF, DOCX, TXT, PPTX or click</span>
+        <input type="file" id="doc-input" multiple accept=".pdf,.docx,.txt,.pptx,.xlsx" style="display:none" onchange="uploadDocs(this)">
+      </div>
+    </div>
+
+    <div class="import-divider">or</div>
+
+    <!-- Method 3: Paste text -->
+    <div>
+      <div class="import-method-label">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Describe in Text
+      </div>
+      <div style="display:flex;gap:8px;">
+        <textarea class="textarea import-text-area" id="text-import-input" placeholder="Paste a company description, About page text, or brochure copy…" rows="2"></textarea>
+        <button type="button" class="btn btn-secondary" onclick="analyzeText()" style="align-self:flex-end;white-space:nowrap;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Extract
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress bar (shared across all import methods) -->
+  <div class="import-progress" id="import-progress">
+    <div class="import-progress-inner">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      <div class="import-progress-bar-wrap">
+        <div class="import-progress-bar" id="import-progress-bar"></div>
+      </div>
+      <div class="import-progress-label" id="import-progress-label">Analyzing…</div>
+    </div>
+  </div>
+
+  <!-- Uploaded docs list -->
+  <div id="doc-list" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;"></div>
+</div>
+
+<!-- ══ MAIN LAYOUT ══════════════════════════════════════════════════════════ -->
 <div class="bs-layout">
 
   <!-- LEFT: Tabbed form -->
   <div class="bs-left card" style="overflow:hidden;">
-    <!-- Tab bar -->
     <div style="padding:0 20px;border-bottom:2px solid var(--border);flex-shrink:0;">
       <div class="bs-tabs">
-        <div class="bs-tab active" id="tab-identity" onclick="switchTab('identity')">🏢 Identity</div>
-        <div class="bs-tab" id="tab-voice" onclick="switchTab('voice')">🎙️ Voice</div>
-        <div class="bs-tab" id="tab-knowledge" onclick="switchTab('knowledge')">📚 Knowledge</div>
+        <div class="bs-tab active" id="tab-identity" onclick="switchTab('identity')">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/></svg>
+          Identity
+        </div>
+        <div class="bs-tab" id="tab-voice" onclick="switchTab('voice')">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          Voice & Audience
+        </div>
       </div>
     </div>
 
-    <!-- Panel area -->
     <div class="bs-panels" style="padding:0 20px;">
 
-      <!-- ── IDENTITY TAB ────────────────────────── -->
+      <!-- ── IDENTITY TAB ──────────────────────────────────── -->
       <div class="bs-panel active" id="panel-identity">
 
         <div class="bs-section">
@@ -317,28 +352,30 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
           <div class="bs-row">
             <div class="form-group" style="margin:0;">
               <label class="form-label required">Company Name</label>
-              <input type="text" name="name" class="input" id="brand-name" placeholder="Acme Corp" value="{{ brand.name if brand else '' }}" required>
+              <input type="text" name="name" class="input" id="brand-name"
+                placeholder="Acme Corp" value="{{ brand.name if brand else '' }}" required>
             </div>
             <div class="form-group" style="margin:0;">
               <label class="form-label">Website URL</label>
-              <input type="url" name="website_url" class="input" id="brand-url" placeholder="https://acme.com" value="{{ brand.website_url if brand else '' }}">
+              <input type="url" name="website_url" class="input" id="brand-url"
+                placeholder="https://acme.com" value="{{ brand.website_url if brand else '' }}">
             </div>
           </div>
         </div>
 
         <div class="bs-section">
-          <div class="bs-section-title">Logo & Colors</div>
+          <div class="bs-section-title">Logo &amp; Colors</div>
           <div class="bs-row">
             <div>
               <label class="form-label">Logo</label>
               <div class="logo-zone" id="logo-drop-zone" onclick="document.getElementById('logo-input').click()">
                 <div id="logo-preview-area" style="min-height:48px;display:flex;align-items:center;justify-content:center;">
                   {% if brand and brand.logo_path %}
-                    <img src="/static/uploads/logos/{{ brand.logo_path.split('/')[-1] }}" style="max-height:48px;object-fit:contain;">
+                    <img src="/static/uploads/logos/{{ brand.logo_path.replace('\\', '/').split('/')[-1] }}" style="max-height:48px;object-fit:contain;">
                   {% else %}
                     <div style="text-align:center;">
-                      <div style="font-size:20px;">🖼️</div>
-                      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Click to upload</div>
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--text-muted)" stroke-width="1.5" style="margin-bottom:4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                      <div style="font-size:11px;color:var(--text-muted);">Click to upload</div>
                     </div>
                   {% endif %}
                 </div>
@@ -347,7 +384,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
             </div>
             <div>
               <label class="form-label">Brand Colors</label>
-              <input type="text" name="brand_colors" class="input" id="brand-colors" placeholder="#4F46E5, #7C3AED" value="{{ (brand.brand_colors | from_json | join(', ')) if brand and brand.brand_colors else '' }}" style="margin-bottom:8px;">
+              <input type="text" name="brand_colors" class="input" id="brand-colors"
+                placeholder="#D15000, #1A1A2E"
+                value="{{ (brand.brand_colors | from_json | join(', ')) if brand and brand.brand_colors else '' }}"
+                style="margin-bottom:8px;">
               <div class="bk-colors" id="color-preview"></div>
             </div>
           </div>
@@ -357,24 +397,28 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
           <div class="bs-section-title">Services</div>
           <label class="form-label">What do you offer? <span style="font-weight:400;color:var(--text-muted)">(press Enter to add)</span></label>
           <div class="tag-input-wrap" id="services-wrap">
-            <input type="text" class="tag-text-input" id="services-text-input" placeholder="Add a service…" onkeydown="handleServiceKey(event)">
+            <input type="text" class="tag-text-input" id="services-text-input"
+              placeholder="Add a service…" onkeydown="handleServiceKey(event)">
           </div>
-          <input type="hidden" name="services" id="services-hidden" value="{{ brand.services if brand and brand.services else '[]' }}">
+          <input type="hidden" name="services" id="services-hidden"
+            value="{{ brand.services if brand and brand.services else '[]' }}">
         </div>
 
         <div class="bs-section" style="margin-bottom:0;border-bottom:none;">
           <div class="bs-section-title">Company Summary</div>
-          <textarea name="knowledge_summary" class="textarea" id="brand-summary" rows="4" placeholder="What does your company do? What makes you different? What's your story?">{{ brand.knowledge_summary if brand else '' }}</textarea>
+          <textarea name="knowledge_summary" class="textarea" id="brand-summary" rows="4"
+            placeholder="What does your company do? What makes you different? What's your story?">{{ brand.knowledge_summary if brand else '' }}</textarea>
           <div class="form-hint" style="margin-top:6px;">This is fed into every AI generation. The richer, the better.</div>
         </div>
       </div>
 
-      <!-- ── VOICE TAB ──────────────────────────── -->
+      <!-- ── VOICE & AUDIENCE TAB ──────────────────────────── -->
       <div class="bs-panel" id="panel-voice">
 
         <div class="bs-section">
           <div class="bs-section-title">Voice Description</div>
-          <textarea name="voice_description" class="textarea" id="voice-desc" rows="3" placeholder="e.g. Authoritative and practical. We speak to C-suite leaders as peers. We use data to back every claim and never resort to vague buzzwords.">{% if brand and brand.voice_profile %}{{ (brand.voice_profile | from_json).get('description', '') }}{% endif %}</textarea>
+          <textarea name="voice_description" class="textarea" id="voice-desc" rows="3"
+            placeholder="e.g. Authoritative and practical. We speak to C-suite leaders as peers. We use data to back every claim.">{% if brand and brand.voice_profile %}{{ (brand.voice_profile | from_json).get('description', '') }}{% endif %}</textarea>
         </div>
 
         <div class="bs-section">
@@ -382,7 +426,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
           <div class="bs-sliders">
             <div class="bs-slider-row">
               <div class="bs-slider-label">Formal</div>
-              <input type="range" name="tone_formal" min="0" max="100" value="{{ brand.tone_formal if brand else 65 }}" id="tone-formal" oninput="updateSlider('formal',this.value)">
+              <input type="range" name="tone_formal" min="0" max="100"
+                value="{{ brand.tone_formal if brand else 65 }}"
+                id="tone-formal" oninput="updateSlider('formal', this.value)">
               <div class="bs-slider-val" id="formal-val">{{ brand.tone_formal if brand else 65 }}</div>
             </div>
             <div style="display:flex;justify-content:space-between;margin-top:-8px;margin-bottom:4px;">
@@ -391,7 +437,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
             </div>
             <div class="bs-slider-row">
               <div class="bs-slider-label">Bold</div>
-              <input type="range" name="tone_bold" min="0" max="100" value="{{ brand.tone_bold if brand else 70 }}" id="tone-bold" oninput="updateSlider('bold',this.value)">
+              <input type="range" name="tone_bold" min="0" max="100"
+                value="{{ brand.tone_bold if brand else 70 }}"
+                id="tone-bold" oninput="updateSlider('bold', this.value)">
               <div class="bs-slider-val" id="bold-val">{{ brand.tone_bold if brand else 70 }}</div>
             </div>
             <div style="display:flex;justify-content:space-between;margin-top:-8px;margin-bottom:4px;">
@@ -400,7 +448,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
             </div>
             <div class="bs-slider-row">
               <div class="bs-slider-label">Detailed</div>
-              <input type="range" name="tone_detailed" min="0" max="100" value="{{ brand.tone_detailed if brand else 55 }}" id="tone-detailed" oninput="updateSlider('detailed',this.value)">
+              <input type="range" name="tone_detailed" min="0" max="100"
+                value="{{ brand.tone_detailed if brand else 55 }}"
+                id="tone-detailed" oninput="updateSlider('detailed', this.value)">
               <div class="bs-slider-val" id="detailed-val">{{ brand.tone_detailed if brand else 55 }}</div>
             </div>
             <div style="display:flex;justify-content:space-between;margin-top:-8px;">
@@ -412,7 +462,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
         <div class="bs-section">
           <div class="bs-section-title">Messaging Pillars</div>
-          <input type="text" name="pillars" class="input" id="voice-pillars" placeholder="e.g. AI-first operations, C-suite empowerment, measurable ROI" value="{% if brand and brand.voice_profile %}{{ (brand.voice_profile | from_json).get('pillars', '') if (brand.voice_profile | from_json).get('pillars') is string else ((brand.voice_profile | from_json).get('pillars', []) | join(', ')) }}{% endif %}">
+          <input type="text" name="pillars" class="input" id="voice-pillars"
+            placeholder="e.g. AI-first operations, C-suite empowerment, measurable ROI"
+            value="{% if brand and brand.voice_profile %}{{ (brand.voice_profile | from_json).get('pillars', '') if (brand.voice_profile | from_json).get('pillars') is string else ((brand.voice_profile | from_json).get('pillars', []) | join(', ')) }}{% endif %}">
           <div class="form-hint" style="margin-top:4px;">Comma-separated — these drive every piece of content</div>
         </div>
 
@@ -421,188 +473,169 @@ input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
           <div class="bs-row">
             <div class="form-group" style="margin:0;">
               <label class="form-label">Roles</label>
-              <input type="text" name="icp_roles" class="input" id="icp-roles" placeholder="CFO, CMO, CTO" value="{{ (brand.icp | from_json).get('roles', []) | join(', ') if brand and brand.icp else '' }}">
+              <input type="text" name="icp_roles" class="input" id="icp-roles"
+                placeholder="CFO, CMO, CTO"
+                value="{{ (brand.icp | from_json).get('roles', []) | join(', ') if brand and brand.icp else '' }}">
             </div>
             <div class="form-group" style="margin:0;">
               <label class="form-label">Industries</label>
-              <input type="text" name="icp_industries" class="input" id="icp-industries" placeholder="SaaS, Manufacturing, BFSI" value="{{ (brand.icp | from_json).get('industries', []) | join(', ') if brand and brand.icp else '' }}">
+              <input type="text" name="icp_industries" class="input" id="icp-industries"
+                placeholder="SaaS, Manufacturing, BFSI"
+                value="{{ (brand.icp | from_json).get('industries', []) | join(', ') if brand and brand.icp else '' }}">
             </div>
           </div>
           <div class="bs-row" style="margin-top:10px;">
             <div class="form-group" style="margin:0;">
               <label class="form-label">Pain Points</label>
-              <input type="text" name="icp_pain_points" class="input" id="icp-pain" placeholder="e.g. slow decision-making, rising costs" value="{{ (brand.icp | from_json).get('pain_points', []) | join(', ') if brand and brand.icp else '' }}">
+              <input type="text" name="icp_pain_points" class="input" id="icp-pain"
+                placeholder="e.g. slow decision-making, rising costs"
+                value="{{ (brand.icp | from_json).get('pain_points', []) | join(', ') if brand and brand.icp else '' }}">
             </div>
             <div class="form-group" style="margin:0;">
               <label class="form-label">Their Goals</label>
-              <input type="text" name="icp_goals" class="input" id="icp-goals" placeholder="e.g. automate reporting, cut headcount" value="{{ (brand.icp | from_json).get('goals', []) | join(', ') if brand and brand.icp else '' }}">
+              <input type="text" name="icp_goals" class="input" id="icp-goals"
+                placeholder="e.g. automate reporting, cut headcount"
+                value="{{ (brand.icp | from_json).get('goals', []) | join(', ') if brand and brand.icp else '' }}">
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ── KNOWLEDGE TAB ───────────────────────── -->
-      <div class="bs-panel" id="panel-knowledge">
-
-        <div class="bs-section">
-          <div class="bs-section-title">🌐 Auto-Extract from Website</div>
-          <div class="scrape-row">
-            <input type="url" class="input" id="scrape-url"
-              placeholder="https://yourcompany.com"
-              value="{{ brand.website_url if brand else '' }}"
-              onpaste="handleUrlPaste(event)"
-              oninput="clearScrapeAutoTimer()">
-            <button type="button" class="btn btn-primary" id="scrape-btn" onclick="scrapeWebsite()">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <span id="scrape-btn-text">Analyze Site</span>
-            </button>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
-            <div class="form-hint" style="margin:0;">Paste your URL — AI auto-extracts brand voice, services, audience, and intelligence, filling all tabs automatically.</div>
-          </div>
-          <div id="scrape-status" class="hidden" style="margin-top:10px;">
-            <div class="generating-bar"><div class="generating-bar-fill"></div></div>
-            <div class="text-muted" style="font-size:12px;text-align:center;margin-top:4px;" id="scrape-step">Crawling website...</div>
-          </div>
-        </div>
-
-        <div class="bs-section">
-          <div class="bs-section-title">📎 Company Documents</div>
-          <div class="form-hint" style="margin-bottom:12px;">Upload proposals, case studies, or decks — AI reads them and automatically fills your brand profile fields.</div>
-          <div style="border:2px dashed var(--border);border-radius:var(--r-lg);padding:24px;text-align:center;cursor:pointer;transition:all var(--t-fast);"
-            onclick="document.getElementById('doc-input').click()"
-            id="doc-drop-zone"
-            ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
-            ondragleave="this.style.borderColor=''"
-            ondrop="event.preventDefault();this.style.borderColor='';uploadDocs({files:event.dataTransfer.files})">
-            <div style="font-size:22px;margin-bottom:8px;">📄</div>
-            <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Drop documents here or click to browse</div>
-            <div style="font-size:11px;color:var(--text-muted);">PDF, DOCX, TXT, PPTX · AI extracts and auto-fills brand data</div>
-            <input type="file" id="doc-input" multiple accept=".pdf,.docx,.txt,.pptx,.xlsx" style="display:none" onchange="uploadDocs(this)">
-          </div>
-          <div id="doc-list" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;"></div>
-          <!-- AI fill notification -->
-          <div id="doc-fill-notice" style="display:none;margin-top:10px;padding:10px 12px;background:var(--green-light,#f0fdf4);border:1px solid var(--green-border,#86efac);border-radius:var(--r);font-size:12px;color:#047857;"></div>
-        </div>
-
-      </div><!-- /panel-knowledge -->
-
     </div><!-- /bs-panels -->
+
+    <!-- Save footer inside the card -->
+    <div class="bs-footer" style="padding:14px 20px 16px;">
+      <button type="button" class="btn btn-secondary" onclick="resetForm()">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.36"/></svg>
+        Reset
+      </button>
+      <button type="button" class="btn btn-primary" onclick="saveBrand()" id="save-btn-2">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+        Save Brand
+      </button>
+    </div>
   </div><!-- /bs-left -->
 
-  <!-- RIGHT: Brand Kit Preview -->
+  <!-- RIGHT: Brand Kit preview -->
   <div class="bs-right">
     <div class="bk-card">
       <div class="bk-header">
-        <div class="bk-title">✨ Brand Kit</div>
+        <div class="bk-title">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M5.34 18.66l-1.41 1.41M2 12H4M20 12h2M5.34 5.34L6.75 6.75M17.66 17.66l1.41 1.41M12 2v2M12 20v2"/></svg>
+          Brand Kit
+        </div>
         {% if brand %}
-        <span style="font-size:11px;font-weight:700;color:#047857;">● Active</span>
+        <span style="font-size:11px;font-weight:700;color:#047857;display:flex;align-items:center;gap:4px;">
+          <svg viewBox="0 0 24 24" width="9" height="9" fill="#047857" stroke="none"><circle cx="12" cy="12" r="12"/></svg> Active
+        </span>
         {% endif %}
       </div>
       <div class="bk-body" id="brand-kit-body">
-        {% if brand %}
-          <div class="bk-logo-row">
-            <div class="bk-logo" id="bk-logo">
-              {% if brand.logo_path %}
-                <img src="/static/uploads/logos/{{ brand.logo_path.split('/')[-1] }}" alt="logo">
-              {% else %}
-                <span style="font-size:18px;font-weight:900;color:var(--accent);">{{ brand.name[0] if brand.name else 'B' }}</span>
-              {% endif %}
-            </div>
-            <div>
-              <div class="bk-name" id="bk-name">{{ brand.name }}</div>
-              <div class="bk-url" id="bk-url">{{ brand.website_url or '' }}</div>
-            </div>
+        <!-- Identity row — always rendered so JS can update it -->
+        <div class="bk-logo-row">
+          <div class="bk-logo" id="bk-logo">
+            {% if brand and brand.logo_path %}
+              <img src="/static/uploads/logos/{{ brand.logo_path.replace('\\', '/').split('/')[-1] }}" alt="logo">
+            {% elif brand and brand.name %}
+              <span style="font-size:16px;font-weight:900;color:var(--accent);">{{ brand.name[0] }}</span>
+            {% else %}
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            {% endif %}
           </div>
-
-          {% if brand.brand_colors %}
           <div>
-            <div class="bk-section-label">Colors</div>
-            <div class="bk-colors" id="bk-colors">
+            <div class="bk-name" id="bk-name">{{ brand.name if brand else 'Your Company' }}</div>
+            <div class="bk-url"  id="bk-url">{{ brand.website_url if brand else '' }}</div>
+          </div>
+        </div>
+
+        <!-- Colors -->
+        <div id="bk-colors-section" {% if not brand or not brand.brand_colors %}style="display:none"{% endif %}>
+          <div class="bk-section-label">Colors</div>
+          <div class="bk-colors" id="bk-colors">
+            {% if brand and brand.brand_colors %}
               {% for c in brand.brand_colors | from_json %}
               <div class="bk-color" style="background:{{ c }}" title="{{ c }}"></div>
               {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Voice bars -->
+        <div>
+          <div class="bk-section-label">Tone</div>
+          <div class="bk-voice">
+            <div class="bk-voice-row">
+              <span class="bk-voice-label">Formal</span>
+              <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-formal"   style="width:{{ brand.tone_formal if brand else 65 }}%"></div></div>
+              <span class="bk-voice-num" id="bk-formal-num">{{ brand.tone_formal if brand else 65 }}</span>
+            </div>
+            <div class="bk-voice-row">
+              <span class="bk-voice-label">Bold</span>
+              <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-bold"     style="width:{{ brand.tone_bold if brand else 70 }}%"></div></div>
+              <span class="bk-voice-num" id="bk-bold-num">{{ brand.tone_bold if brand else 70 }}</span>
+            </div>
+            <div class="bk-voice-row">
+              <span class="bk-voice-label">Detailed</span>
+              <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-detailed" style="width:{{ brand.tone_detailed if brand else 55 }}%"></div></div>
+              <span class="bk-voice-num" id="bk-detailed-num">{{ brand.tone_detailed if brand else 55 }}</span>
             </div>
           </div>
-          {% endif %}
+        </div>
 
-          <div>
-            <div class="bk-section-label">Voice</div>
-            <div class="bk-voice" id="bk-voice">
-              <div class="bk-voice-row">
-                <span class="bk-voice-label">Formal</span>
-                <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-formal" style="width:{{ brand.tone_formal }}%"></div></div>
-                <span class="bk-voice-num" id="bk-formal-num">{{ brand.tone_formal }}</span>
-              </div>
-              <div class="bk-voice-row">
-                <span class="bk-voice-label">Bold</span>
-                <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-bold" style="width:{{ brand.tone_bold }}%"></div></div>
-                <span class="bk-voice-num" id="bk-bold-num">{{ brand.tone_bold }}</span>
-              </div>
-              <div class="bk-voice-row">
-                <span class="bk-voice-label">Detailed</span>
-                <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-detailed" style="width:{{ brand.tone_detailed }}%"></div></div>
-                <span class="bk-voice-num" id="bk-detailed-num">{{ brand.tone_detailed }}</span>
-              </div>
-            </div>
-          </div>
-
-          {% if brand.services %}
-          <div>
-            <div class="bk-section-label">Services</div>
-            <div class="bk-pills" id="bk-services">
+        <!-- Services -->
+        <div id="bk-services-section" {% if not brand or not brand.services %}style="display:none"{% endif %}>
+          <div class="bk-section-label">Services</div>
+          <div class="bk-pills" id="bk-services">
+            {% if brand and brand.services %}
               {% for s in brand.services | from_json %}
               <span class="bk-pill">{{ s }}</span>
               {% endfor %}
-            </div>
+            {% endif %}
           </div>
-          {% endif %}
+        </div>
 
-          {% if brand.icp %}
-          {% set icp = brand.icp | from_json %}
-          {% if icp.roles %}
-          <div>
-            <div class="bk-section-label">Audience</div>
-            <div class="bk-pills">
-              {% for r in icp.roles[:3] %}
-              <span class="bk-pill" style="background:var(--surface-2,#f1f5f9);color:var(--text-secondary);">{{ r }}</span>
-              {% endfor %}
-            </div>
+        <!-- ICP -->
+        {% if brand and brand.icp %}
+        {% set icp = brand.icp | from_json %}
+        {% if icp.roles %}
+        <div>
+          <div class="bk-section-label">Audience</div>
+          <div class="bk-pills">
+            {% for r in icp.roles[:3] %}
+            <span class="bk-pill" style="background:var(--surface-2,#f1f5f9);color:var(--text-secondary);">{{ r }}</span>
+            {% endfor %}
           </div>
-          {% endif %}
-          {% endif %}
+        </div>
+        {% endif %}
+        {% endif %}
 
-          {% if brand.voice_profile %}
-          {% set vp = brand.voice_profile | from_json %}
-          {% if vp.pillars %}
-          <div>
-            <div class="bk-section-label">Pillars</div>
-            <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              {% if vp.pillars is string %}{{ vp.pillars }}
-              {% else %}{{ vp.pillars | join(' · ') }}{% endif %}
-            </div>
-          </div>
-          {% endif %}
-          {% endif %}
-
-        {% else %}
-          <div class="bk-empty">
-            <div class="bk-empty-icon">🎨</div>
-            <div class="bk-empty-text">Fill in your brand details and save to activate your Brand Kit.</div>
-          </div>
+        <!-- Not-yet-configured hint (hidden when brand exists) -->
+        {% if not brand %}
+        <div style="padding:10px 0 4px;text-align:center;border-top:1px solid var(--border);">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--border)" stroke-width="1.5" style="margin-bottom:8px;"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <div class="bk-empty-text">Import from your website or fill the tabs below, then save to activate your Brand Kit.</div>
+        </div>
         {% endif %}
       </div>
     </div>
 
-    <!-- Completion hint -->
-    <div id="setup-tip" style="padding:14px;border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--text-muted);line-height:1.6;">
-      <strong style="color:var(--text-primary);">💡 Pro tip</strong><br>
-      Start with the <strong>Knowledge</strong> tab — paste your website URL and let AI auto-fill everything else. Then fine-tune in Identity and Voice.
+    <!-- Tip card -->
+    <div style="padding:14px 16px;border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--text-muted);line-height:1.65;">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <strong style="color:var(--text);font-size:12px;">Pro tip</strong>
+      </div>
+      Paste your website URL above and click <strong>Analyze</strong> — AI will fill all Identity and Voice fields in seconds. Then fine-tune as needed.
     </div>
   </div>
 
 </div><!-- /bs-layout -->
 </form>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+.import-doc-zone.hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+</style>
 {% endblock %}
 
 {% block extra_js %}
@@ -617,25 +650,22 @@ function switchTab(name) {
 
 // ── Slider live update ─────────────────────────────────────────────────────
 function updateSlider(name, val) {
-  document.getElementById(name + '-val').textContent = val;
-  const fillId = 'bk-' + (name === 'detailed' ? 'detailed' : name);
-  const fill = document.getElementById(fillId);
-  const num  = document.getElementById(fillId + '-num');
-  if (fill) fill.style.width = val + '%';
-  if (num)  num.textContent  = val;
+  // name is 'formal' | 'bold' | 'detailed'
+  const valEl  = document.getElementById(name + '-val');
+  const fillEl = document.getElementById('bk-' + name);
+  const numEl  = document.getElementById('bk-' + name + '-num');
+  if (valEl)  valEl.textContent  = val;
+  if (fillEl) fillEl.style.width = val + '%';
+  if (numEl)  numEl.textContent  = val;
 }
 
 // ── Services tag input ─────────────────────────────────────────────────────
 let services = [];
-try {
-  const raw = document.getElementById('services-hidden').value;
-  services = JSON.parse(raw) || [];
-} catch(e) { services = []; }
+try { services = JSON.parse(document.getElementById('services-hidden').value) || []; } catch(e) {}
 renderServiceTags();
 
 function renderServiceTags() {
   const wrap = document.getElementById('services-wrap');
-  // Remove existing chips
   wrap.querySelectorAll('.tag-chip').forEach(c => c.remove());
   const inp = document.getElementById('services-text-input');
   services.forEach((s, i) => {
@@ -645,249 +675,491 @@ function renderServiceTags() {
     wrap.insertBefore(chip, inp);
   });
   document.getElementById('services-hidden').value = JSON.stringify(services);
+
+  // Update brand kit services preview
+  const bkSvcs   = document.getElementById('bk-services');
+  const bkSvcSec = document.getElementById('bk-services-section');
+  if (bkSvcs) bkSvcs.innerHTML = services.map(s => `<span class="bk-pill">${s}</span>`).join('');
+  if (bkSvcSec) bkSvcSec.style.display = services.length ? '' : 'none';
 }
 
 function handleServiceKey(e) {
   if (e.key === 'Enter' || e.key === ',') {
     e.preventDefault();
     const val = e.target.value.replace(/,/g,'').trim();
-    if (val && !services.includes(val)) {
-      services.push(val);
-      renderServiceTags();
-    }
+    if (val && !services.includes(val)) { services.push(val); renderServiceTags(); }
     e.target.value = '';
   }
 }
-function removeService(i) {
-  services.splice(i, 1);
-  renderServiceTags();
-}
+function removeService(i) { services.splice(i, 1); renderServiceTags(); }
 
-// Pre-populate from comma-separated scrape results
 function setServicesFromString(str) {
   services = str.split(',').map(s => s.trim()).filter(Boolean);
   renderServiceTags();
 }
 
 // ── Logo preview ───────────────────────────────────────────────────────────
+// == Color math utilities ==
+function hexToHsl(hex) {
+  let r = parseInt(hex.slice(1,3),16)/255;
+  let g = parseInt(hex.slice(3,5),16)/255;
+  let b = parseInt(hex.slice(5,7),16)/255;
+  const max = Math.max(r,g,b), min = Math.min(r,g,b);
+  let h = 0, s = 0, l = (max+min)/2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+    switch(max) {
+      case r: h = ((g-b)/d + (g<b?6:0))/6; break;
+      case g: h = ((b-r)/d + 2)/6; break;
+      case b: h = ((r-g)/d + 4)/6; break;
+    }
+  }
+  return [Math.round(h*360), Math.round(s*100), Math.round(l*100)];
+}
+function hslToHex(h, s, l) {
+  s /= 100; l /= 100;
+  const a = s * Math.min(l, 1-l);
+  const f = n => {
+    const k = (n + h/30) % 12;
+    const c = l - a * Math.max(-1, Math.min(k-3, 9-k, 1));
+    return Math.round(255*c).toString(16).padStart(2,'0');
+  };
+  return '#' + f(0) + f(8) + f(4);
+}
+
+// == Generate a harmonious light palette from a base hex color ==
+function generatePaletteFromHex(hex) {
+  try {
+    const [h, s, l] = hexToHsl(hex);
+    const pL = Math.min(Math.max(l, 38), 52);   // primary: medium lightness
+    return [
+      hslToHex(h,  Math.min(s+5, 80),  pL),                        // primary
+      hslToHex((h+28)%360, Math.max(s-10,35), Math.min(pL+10,62)), // analogous
+      hslToHex((h+180)%360, Math.max(s-20,25), Math.min(pL+12,68)),// complementary
+      hslToHex(h,  Math.min(s,55), 90),                             // tint (very light)
+      hslToHex(h,  Math.min(s+8,70), Math.min(pL-6,46)),           // dark variant
+    ];
+  } catch(e) { return ['#D15000','#E8891A','#3B82F6','#FFF3E9','#A03C00']; }
+}
+
+function applyColorPalette(colors, notify) {
+  const el = document.getElementById('brand-colors');
+  if (el) {
+    el.value = colors.join(', ');
+    renderColorPreview(el.value);
+  }
+  if (notify !== false) showToast('Color palette applied', 'success');
+}
+
+// == Initials logo ==
+function getInitials(name) {
+  return (name||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
+}
+function nameToHue(name) {
+  let h = 0;
+  for (const c of (name||'').toLowerCase()) h = ((h<<5) - h + c.charCodeAt(0)) | 0;
+  return ((h % 360) + 360) % 360;
+}
+function makeInitialsLogoHTML(name, size) {
+  const initials = getInitials(name);
+  const hue = nameToHue(name);
+  const fs = size ? Math.round(size*0.38) : 16;
+  return '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;'
+    + 'background:hsl(' + hue + ',62%,91%);font-size:' + fs + 'px;font-weight:900;'
+    + 'color:hsl(' + hue + ',58%,32%);letter-spacing:-0.5px;">' + initials + '</div>';
+}
+
+// Update the brand kit logo preview when no real logo is uploaded
+let _hasRealLogo = false;
+function updateInitialsLogo(name) {
+  if (_hasRealLogo) return;
+  const bkLogo = document.getElementById('bk-logo');
+  if (bkLogo) {
+    if (name && name.trim()) {
+      bkLogo.innerHTML = makeInitialsLogoHTML(name, 44);
+    } else {
+      bkLogo.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
+    }
+  }
+  const previewArea = document.getElementById('logo-preview-area');
+  if (previewArea && !previewArea.querySelector('img')) {
+    if (name && name.trim()) {
+      previewArea.innerHTML = '<div style="width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;' +
+        'background:hsl(' + nameToHue(name) + ',62%,91%);font-size:20px;font-weight:900;' +
+        'color:hsl(' + nameToHue(name) + ',58%,32%);">' + getInitials(name) + '</div>';
+    }
+  }
+  // Auto-generate palette if no colors set yet
+  const colorsEl = document.getElementById('brand-colors');
+  if (colorsEl && !colorsEl.value.trim() && name && name.trim()) {
+    const palette = generatePaletteFromHex(hslToHex(nameToHue(name), 65, 44));
+    applyColorPalette(palette, false);
+  }
+}
+
+// == Extract dominant colors from an uploaded logo using Canvas ==
+function extractColorsFromLogo(imgEl) {
+  try {
+    const canvas = document.createElement('canvas');
+    const SZ = 80;
+    canvas.width = SZ; canvas.height = SZ;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(imgEl, 0, 0, SZ, SZ);
+    const data = ctx.getImageData(0, 0, SZ, SZ).data;
+
+    const buckets = {};
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+      if (a < 100) continue;
+      const brightness = (r*299 + g*587 + b*114) / 1000;
+      if (brightness > 238 || brightness < 18) continue; // skip near-white and near-black
+      const qr = Math.round(r/40)*40, qg = Math.round(g/40)*40, qb = Math.round(b/40)*40;
+      const key = qr + ',' + qg + ',' + qb;
+      buckets[key] = (buckets[key]||0) + 1;
+    }
+
+    const sorted = Object.entries(buckets).sort((a,b) => b[1]-a[1]);
+    if (!sorted.length) {
+      // Fallback: generate from brand name
+      const name = (document.getElementById('brand-name')||{}).value || '';
+      if (name) applyColorPalette(generatePaletteFromHex(hslToHex(nameToHue(name), 65, 44)), false);
+      return;
+    }
+
+    // Take most dominant color and expand to a full palette
+    const [rk] = sorted[0];
+    const [r0,g0,b0] = rk.split(',').map(Number);
+    const baseHex = '#' + [r0,g0,b0].map(v => Math.min(255,v).toString(16).padStart(2,'0')).join('');
+    const palette = generatePaletteFromHex(baseHex);
+    applyColorPalette(palette, false);
+    showToast('Brand colors extracted from logo', 'success');
+  } catch(e) {
+    console.warn('Color extraction skipped:', e.message);
+  }
+}
+
+// == Logo preview (enhanced) ==
 function previewLogo(input) {
   const file = input.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
-    document.getElementById('logo-preview-area').innerHTML = `<img src="${e.target.result}" style="max-height:48px;object-fit:contain;">`;
+    const img = new Image();
+    img.onload = () => {
+      const src = e.target.result;
+      document.getElementById('logo-preview-area').innerHTML =
+        '<img src="' + src + '" style="max-height:52px;max-width:180px;object-fit:contain;">';
+      document.getElementById('bk-logo').innerHTML =
+        '<img src="' + src + '" style="width:100%;height:100%;object-fit:contain;">';
+      _hasRealLogo = true;
+      extractColorsFromLogo(img);
+    };
+    img.crossOrigin = 'anonymous';
+    img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 }
 
 // ── Color preview ──────────────────────────────────────────────────────────
 function renderColorPreview(val) {
-  const colors = val.split(',').map(c => c.trim()).filter(c => c.startsWith('#'));
-  document.getElementById('color-preview').innerHTML =
-    colors.map(c => `<div class="bk-color" style="background:${c}" title="${c}"></div>`).join('');
-  // also update brand kit
+  const colors = val.split(',').map(c => c.trim()).filter(c => /^#[0-9A-Fa-f]{3,6}$/.test(c));
+  const html = colors.map(c => `<div class="bk-color" style="background:${c}" title="${c}"></div>`).join('');
+  document.getElementById('color-preview').innerHTML = html;
   const bkColors = document.getElementById('bk-colors');
-  if (bkColors) bkColors.innerHTML = colors.map(c => `<div class="bk-color" style="background:${c}"></div>`).join('');
+  const bkColorSec = document.getElementById('bk-colors-section');
+  if (bkColors)    bkColors.innerHTML = html;
+  if (bkColorSec)  bkColorSec.style.display = colors.length ? '' : 'none';
 }
 document.getElementById('brand-colors').addEventListener('input', e => renderColorPreview(e.target.value));
 renderColorPreview(document.getElementById('brand-colors').value);
 
-// Live update brand kit name/url
+// Live name / url → brand kit
 document.getElementById('brand-name').addEventListener('input', e => {
+  const name = e.target.value;
   const el = document.getElementById('bk-name');
-  if (el) el.textContent = e.target.value || 'Your Company';
+  if (el) el.textContent = name || 'Your Company';
+  updateInitialsLogo(name);
 });
+// Init: show initials and auto-palette for existing brand name on page load
+(function() {
+  const nameEl = document.getElementById('brand-name');
+  if (nameEl && nameEl.value) {
+    _hasRealLogo = !!document.querySelector('#bk-logo img');
+    if (!_hasRealLogo) updateInitialsLogo(nameEl.value);
+  }
+})();
 document.getElementById('brand-url').addEventListener('input', e => {
   const el = document.getElementById('bk-url');
   if (el) el.textContent = e.target.value;
 });
 
-// ── Shared auto-fill from extracted brand data ──────────────────────────────
-function applyExtractedData(d) {
-  if (!d) return;
-  let fieldsApplied = 0;
+// ── Import progress UI ─────────────────────────────────────────────────────
+let _progressInterval = null;
 
-  if (d.name)    { document.getElementById('brand-name').value = d.name; fieldsApplied++; }
-  if (d.summary) { document.getElementById('brand-summary').value = d.summary; fieldsApplied++; }
-  if (d.services && d.services.length) {
-    setServicesFromString(Array.isArray(d.services) ? d.services.join(', ') : d.services);
-    fieldsApplied++;
-  }
-
-  const vp = d.voice_profile;
-  if (vp) {
-    if (vp.description) { document.getElementById('voice-desc').value = vp.description; fieldsApplied++; }
-    if (vp.pillars) {
-      const pillars = vp.pillars;
-      document.getElementById('voice-pillars').value = Array.isArray(pillars) ? pillars.join(', ') : (pillars || '');
-      fieldsApplied++;
+function showImportProgress(steps) {
+  const wrap  = document.getElementById('import-progress');
+  const bar   = document.getElementById('import-progress-bar');
+  const label = document.getElementById('import-progress-label');
+  wrap.style.display = 'block';
+  bar.style.width = '0%';
+  let i = 0;
+  bar.style.width = '8%';
+  label.textContent = steps[0] || 'Analyzing…';
+  _progressInterval = setInterval(() => {
+    i++;
+    if (i < steps.length) {
+      label.textContent = steps[i];
+      bar.style.width = Math.min(90, 8 + i * (82 / steps.length)) + '%';
     }
-    if (vp.tone_formal   != null) { const el = document.getElementById('tone-formal');   if(el){ el.value = vp.tone_formal;   updateSlider('tone-formal');   } }
-    if (vp.tone_bold     != null) { const el = document.getElementById('tone-bold');     if(el){ el.value = vp.tone_bold;     updateSlider('tone-bold');     } }
-    if (vp.tone_detailed != null) { const el = document.getElementById('tone-detailed'); if(el){ el.value = vp.tone_detailed; updateSlider('tone-detailed'); } }
+  }, 2200);
+}
+
+function hideImportProgress(success) {
+  clearInterval(_progressInterval);
+  const wrap  = document.getElementById('import-progress');
+  const bar   = document.getElementById('import-progress-bar');
+  const label = document.getElementById('import-progress-label');
+  bar.style.width = success ? '100%' : '0%';
+  label.textContent = success ? 'Done' : 'Failed';
+  setTimeout(() => { wrap.style.display = 'none'; }, 800);
+}
+
+// ── Apply extracted brand data (shared by URL, doc, text import) ───────────
+function applyExtractedData(d) {
+  if (!d) return 0;
+  let filled = 0;
+
+  if (d.name) {
+    document.getElementById('brand-name').value = d.name;
+    const bkName = document.getElementById('bk-name');
+    if (bkName) bkName.textContent = d.name;
+    filled++;
   }
-
-  // ICP — accept both d.icp and d.target_audience shapes
-  const icp = d.icp || d.target_audience || {};
-  if (icp.roles       && icp.roles.length)       { document.getElementById('icp-roles').value      = (icp.roles || []).join(', ');       fieldsApplied++; }
-  if (icp.industries  && icp.industries.length)  { document.getElementById('icp-industries').value  = (icp.industries || []).join(', ');  fieldsApplied++; }
-  if (icp.pain_points && icp.pain_points.length) { document.getElementById('icp-pain').value        = (icp.pain_points || []).join(', '); fieldsApplied++; }
-  if (icp.goals       && icp.goals.length)       { document.getElementById('icp-goals').value       = (icp.goals || []).join(', ');       fieldsApplied++; }
-
-  // Sync brand kit live preview name
-  const nameVal = document.getElementById('brand-name').value;
-  const bkName = document.getElementById('bk-name');
-  if (bkName && nameVal) bkName.textContent = nameVal;
-
-  return fieldsApplied;
+  if (d.summary || d.knowledge_summary) {
+    const el = document.getElementById('brand-summary');
+    if (el) el.value = d.summary || d.knowledge_summary || '';
+    filled++;
+  }
+  if (d.website_url || d.url) {
+    const el = document.getElementById('brand-url');
+    if (el) el.value = d.website_url || d.url || '';
+    const bkUrl = document.getElementById('bk-url');
+    if (bkUrl) bkUrl.textContent = d.website_url || d.url || '';
+    filled++;
+  }
+  if (d.tagline) {
+    const el = document.getElementById('brand-tagline');
+    if (el) { el.value = d.tagline; filled++; }
+  }
+  if (d.industry) {
+    const el = document.getElementById('brand-industry');
+    if (el) { el.value = d.industry; filled++; }
+  }
+  if (d.voice_description) {
+    const el = document.getElementById('voice-desc');
+    if (el) { el.value = d.voice_description; filled++; }
+  }
+  if (d.voice_pillars && Array.isArray(d.voice_pillars)) {
+    const el = document.getElementById('voice-pillars');
+    if (el) { el.value = d.voice_pillars.join('\n'); filled++; }
+  }
+  if (d.voice_profile) {
+    const vp = d.voice_profile;
+    if (vp.tone_formal != null) {
+      const el = document.getElementById('tone-formal');
+      if (el) { el.value = vp.tone_formal; updateSlider('formal', vp.tone_formal); }
+    }
+    if (vp.tone_bold != null) {
+      const el = document.getElementById('tone-bold');
+      if (el) { el.value = vp.tone_bold; updateSlider('bold', vp.tone_bold); }
+    }
+    if (vp.tone_detailed != null) {
+      const el = document.getElementById('tone-detailed');
+      if (el) { el.value = vp.tone_detailed; updateSlider('detailed', vp.tone_detailed); }
+    }
+  }
+  if (d.services && Array.isArray(d.services) && d.services.length) {
+    const sec = document.getElementById('bk-services-section');
+    const list = document.getElementById('bk-services');
+    if (sec && list) {
+      sec.style.display = '';
+      list.innerHTML = d.services.map(s => `<li>${s}</li>`).join('');
+    }
+  }
+  if (d.colors && Array.isArray(d.colors) && d.colors.length) {
+    renderBrandColors(d.colors);
+  }
+  return filled;
 }
 
-// ── URL paste → auto-trigger scrape ────────────────────────────────────────
-let _scrapeAutoTimer = null;
-function handleUrlPaste(event) {
-  clearTimeout(_scrapeAutoTimer);
-  // Extract the pasted text from clipboard data
-  const pasted = event.clipboardData ? event.clipboardData.getData('text') : '';
-  if (!pasted || !pasted.trim().startsWith('http')) return;
-  // Wait 1.5s then auto-trigger scrape
-  _scrapeAutoTimer = setTimeout(() => {
-    // The input value is updated after the paste event, so use the pasted value
-    const urlInput = document.getElementById('scrape-url');
-    if (!urlInput.value.trim()) urlInput.value = pasted.trim();
-    scrapeWebsite();
-  }, 1500);
+function renderBrandColors(colors) {
+  const container = document.getElementById('brand-colors');
+  const bkColors = document.getElementById('bk-colors');
+  const bkColorsSec = document.getElementById('bk-colors-section');
+  if (!container) return;
+  container.innerHTML = colors.map(c => `
+    <div class="color-chip" style="background:${c};" title="${c}">
+      <span class="color-chip-label">${c}</span>
+    </div>`).join('');
+  if (bkColors && bkColorsSec) {
+    bkColorsSec.style.display = '';
+    bkColors.innerHTML = colors.map(c => `<div style="width:24px;height:24px;border-radius:50%;background:${c};border:2px solid var(--border);" title="${c}"></div>`).join('');
+  }
 }
+
+// == Website URL scrape ==
+let _scrapeTimer = null;
+
 function clearScrapeAutoTimer() {
-  clearTimeout(_scrapeAutoTimer);
-  _scrapeAutoTimer = null;
+  clearTimeout(_scrapeTimer);
 }
 
-// ── Website scrape ─────────────────────────────────────────────────────────
+function handleUrlPaste(event) {
+  clearScrapeAutoTimer();
+  _scrapeTimer = setTimeout(() => scrapeWebsite(), 600);
+}
+
 async function scrapeWebsite() {
-  const url = document.getElementById('scrape-url').value.trim();
-  if (!url) { showToast('Enter a website URL first', 'error'); return; }
+  const urlInput = document.getElementById('scrape-url');
+  const btn      = document.getElementById('scrape-btn');
+  const url      = (urlInput.value || '').trim();
+  if (!url) { showToast('Please enter a URL', 'warning'); return; }
 
-  // Copy URL to identity tab too
-  document.getElementById('brand-url').value = url;
-
-  const btn = document.getElementById('scrape-btn');
-  const status = document.getElementById('scrape-status');
-  const stepEl = document.getElementById('scrape-step');
   btn.disabled = true;
-  document.getElementById('scrape-btn-text').textContent = 'Analyzing…';
-  status.classList.remove('hidden');
-
-  const steps = ['Crawling website…', 'Extracting brand data…', 'Building voice profile…', 'Building ICP…', 'Almost done…'];
-  let si = 0;
-  const intv = setInterval(() => { stepEl.textContent = steps[Math.min(si++, steps.length-1)]; }, 2400);
+  document.getElementById('scrape-btn-text').textContent = 'Analyzing...';
+  showImportProgress([
+    'Fetching website...',
+    'Extracting brand signals...',
+    'Analyzing voice and tone...',
+    'Building brand profile...'
+  ]);
 
   try {
-    const res = await apiFetch('/api/brand/scrape', {method:'POST', body: JSON.stringify({url})});
-    clearInterval(intv);
-    status.classList.add('hidden');
-    if (res.success) {
-      const filled = applyExtractedData(res.data);
-      showToast('✅ Brand extracted! Review tabs and save.', 'success');
-      switchTab('identity');
+    const res = await apiFetch('/api/brand/scrape', {
+      method: 'POST',
+      body: JSON.stringify({ url })
+    });
+    hideImportProgress(res.success);
+    if (res.success && res.data) {
+      const n = applyExtractedData(res.data);
+      showToast('Filled ' + n + ' fields from website', 'success');
     } else {
-      showToast(res.error || 'Scrape failed', 'error');
+      showToast(res.error || 'Could not extract brand data', 'error');
     }
   } catch(e) {
-    clearInterval(intv);
-    status.classList.add('hidden');
+    hideImportProgress(false);
     showToast('Error: ' + e.message, 'error');
   }
   btn.disabled = false;
-  document.getElementById('scrape-btn-text').textContent = 'Analyze Site';
+  document.getElementById('scrape-btn-text').textContent = 'Analyze';
 }
 
-// ── Save brand ─────────────────────────────────────────────────────────────
-async function saveBrand() {
-  const btn = document.getElementById('save-btn');
-  const name = document.getElementById('brand-name').value.trim();
-  if (!name) { switchTab('identity'); showToast('Company name is required', 'error'); return; }
-
-  btn.disabled = true; btn.textContent = 'Saving…';
-
-  const formData = new FormData(document.getElementById('brand-form'));
-  // Overrides from dynamic elements
-  formData.set('name',              document.getElementById('brand-name').value);
-  formData.set('website_url',       document.getElementById('brand-url').value);
-  formData.set('knowledge_summary', document.getElementById('brand-summary').value);
-  formData.set('services',          document.getElementById('services-hidden').value);
-  formData.set('brand_colors',      document.getElementById('brand-colors').value);
-  formData.set('voice_description', document.getElementById('voice-desc').value);
-  formData.set('pillars',           document.getElementById('voice-pillars').value);
-  formData.set('tone_formal',       document.getElementById('tone-formal').value);
-  formData.set('tone_bold',         document.getElementById('tone-bold').value);
-  formData.set('tone_detailed',     document.getElementById('tone-detailed').value);
-  formData.set('icp_roles',         document.getElementById('icp-roles').value);
-  formData.set('icp_industries',    document.getElementById('icp-industries').value);
-  formData.set('icp_pain_points',   document.getElementById('icp-pain').value);
-  formData.set('icp_goals',         document.getElementById('icp-goals').value);
-
-  try {
-    const res = await fetch('/api/brand/save', {method:'POST', body: formData});
-    const data = await res.json();
-    if (data.success) {
-      showToast('✅ Brand saved!', 'success');
-      setTimeout(() => location.reload(), 1000);
-    } else {
-      showToast(data.error || 'Failed to save', 'error');
-    }
-  } catch(e) { showToast('Error: ' + e.message, 'error'); }
-
-  btn.disabled = false; btn.textContent = 'Save Brand';
-}
-
-function resetForm() {
-  if (!confirm('Reset all fields? Unsaved changes will be lost.')) return;
-  location.reload();
-}
-
-// ── Document upload ────────────────────────────────────────────────────────
+// == Document upload ==
 async function uploadDocs(input) {
-  const files = Array.from(input.files);
-  const list  = document.getElementById('doc-list');
-  const notice = document.getElementById('doc-fill-notice');
+  const files = input.files || input;
+  if (!files || !files.length) return;
 
-  for (const file of files) {
-    const item = document.createElement('div');
-    item.className = 'doc-item';
-    item.innerHTML = `<span>📄</span><span style="flex:1;font-weight:600;">${file.name}</span><span class="badge badge-yellow">Uploading…</span>`;
-    list.appendChild(item);
+  const list = document.getElementById('doc-list');
+  showImportProgress([
+    'Reading document...',
+    'Extracting brand information...',
+    'Analyzing tone and voice...',
+    'Applying to brand profile...'
+  ]);
 
-    const fd = new FormData();
-    fd.append('document', file);
+  for (const file of Array.from(files)) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);padding:6px 10px;background:var(--surface-2);border-radius:6px;';
+    row.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' + file.name;
+    list.appendChild(row);
+
     try {
-      const res  = await fetch('/api/brand/upload-doc', {method:'POST', body: fd});
-      const data = await res.json();
-      const badge = item.querySelector('.badge');
-      if (data.success) {
-        badge.className = 'badge badge-green'; badge.textContent = 'Indexed ✓';
-
-        // Auto-fill form from AI-extracted brand intelligence
-        if (data.ai_data && Object.keys(data.ai_data).length > 0) {
-          const filled = applyExtractedData(data.ai_data);
-          if (filled > 0 && notice) {
-            notice.style.display = 'block';
-            notice.textContent = `✅ AI extracted brand info from "${file.name}" — ${filled} fields filled. Switch to Identity & Voice tabs to review.`;
-          }
-          showToast(`✅ ${file.name} indexed + fields auto-filled`, 'success');
-          // Switch to Identity tab so user can see the filled data
-          switchTab('identity');
-        } else {
-          showToast(`${file.name} indexed`, 'success');
-        }
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await apiFetch('/api/brand/analyze-doc', { method: 'POST', body: fd });
+      if (res.success && res.data) {
+        const n = applyExtractedData(res.data);
+        row.innerHTML += '<span style="color:var(--success);margin-left:auto;">' + n + ' fields filled</span>';
       } else {
-        badge.className = 'badge badge-red'; badge.textContent = 'Failed';
-        showToast(data.error || `Failed to upload ${file.name}`, 'error');
+        row.innerHTML += '<span style="color:var(--danger);margin-left:auto;">' + (res.error || 'Failed') + '</span>';
       }
     } catch(e) {
-      item.querySelector('.badge').textContent = 'Error';
-      showToast('Upload error: ' + e.message, 'error');
+      row.innerHTML += '<span style="color:var(--danger);margin-left:auto;">' + e.message + '</span>';
     }
   }
+
+  hideImportProgress(true);
 }
+
+// == Text extract ==
+async function analyzeText() {
+  const text = (document.getElementById('text-import-input').value || '').trim();
+  if (!text) { showToast('Please paste some text first', 'warning'); return; }
+
+  showImportProgress([
+    'Reading text...',
+    'Identifying brand signals...',
+    'Extracting voice characteristics...',
+    'Applying to brand profile...'
+  ]);
+
+  try {
+    const res = await apiFetch('/api/brand/analyze-text', {
+      method: 'POST',
+      body: JSON.stringify({ text })
+    });
+    hideImportProgress(res.success);
+    if (res.success && res.data) {
+      const n = applyExtractedData(res.data);
+      showToast('Filled ' + n + ' fields from text', 'success');
+    } else {
+      showToast(res.error || 'Could not extract brand data', 'error');
+    }
+  } catch(e) {
+    hideImportProgress(false);
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+// == saveBrand ==
+async function saveBrand() {
+  const btn1 = document.getElementById('save-btn');
+  const btn2 = document.getElementById('save-btn-2');
+  const setBtns = (disabled, label) => {
+    [btn1, btn2].forEach(b => { if (b) { b.disabled = disabled; if (label) b.innerHTML = label; } });
+  };
+
+  setBtns(true, '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></div> Saving...');
+
+  // Sync services hidden field
+  document.getElementById('services-hidden').value = JSON.stringify(services);
+
+  const form = document.getElementById('brand-form');
+  const fd   = new FormData(form);
+
+  // If no new logo file chosen but brand already has one saved, send a flag so
+  // the server knows to keep the existing logo_path.
+  const logoInput = document.getElementById('logo-input');
+  if (!logoInput.files.length) {
+    fd.delete('logo'); // don't send empty file field
+  }
+
+  try {
+    const res = await fetch('/api/brand/save', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Brand saved successfully!', 'success');
+      setBtns(false, `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block;vertical-align:middle;margin-right:5px;"><polyline points="20 6 9 17 4 12"/></svg> Save Brand`);
+    } else {
+      showToast('Save failed: ' + (data.error || 'Unknown error'), 'error');
+      setBtns(false, 'Save Brand');
+    }
+  } catch(e) {
+    showToast('Save failed: ' + e.message, 'error');
+    setBtns(false, 'Save Brand');
+  }
+}
+// == end saveBrand ==
 </script>
 {% endblock %}

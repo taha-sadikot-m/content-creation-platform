@@ -71,6 +71,19 @@ def build_brand_context(brand: dict) -> str:
     proof_str = ("\n".join(f"• {p}" for p in proof_points[:5])
                  if isinstance(proof_points, list) and proof_points else "")
 
+    # Build logo/visual identity line
+    logo_path = brand.get("logo_path", "")
+    logo_line = f"Logo on file: {logo_path.split('/')[-1]}" if logo_path else "No logo uploaded"
+    color_palette_desc = ""
+    if colors:
+        color_palette_desc = (
+            f"\nPrimary color: {colors[0]}"
+            + (f" | Secondary: {colors[1]}" if len(colors) > 1 else "")
+            + (f" | Accent: {colors[2]}" if len(colors) > 2 else "")
+            + (f"\nLight tint: {colors[3]}" if len(colors) > 3 else "")
+            + "\nWhen referencing visual design, use these exact hex colors."
+        )
+
     ctx = f"""
 ╔══════════════════════════════════════════════════════╗
 ║            BRAND INTELLIGENCE CONTEXT                ║
@@ -78,7 +91,8 @@ def build_brand_context(brand: dict) -> str:
 
 COMPANY: {brand.get('name', 'Unknown')}
 WEBSITE: {brand.get('website_url', '')}
-BRAND COLORS: {', '.join(colors) if colors else 'Not set'}
+VISUAL IDENTITY: {logo_line}
+BRAND COLORS: {', '.join(colors) if colors else 'Not set'}{color_palette_desc}
 
 ━━━ WHAT THIS COMPANY DOES ━━━
 {brand.get('knowledge_summary', 'No summary available.')[:3000]}
@@ -115,6 +129,7 @@ MANDATORY CONTENT RULES:
 5. Use specific numbers, real examples, named tools/methodologies whenever possible
 6. Every sentence must earn its place — zero filler, zero padding
 7. The messaging pillars must be the strategic backbone of all content
+8. Visual content must use the brand color palette above — never default to generic blues or greys
 ══════════════════════════════════════════════════════
 """
     return ctx.strip()
@@ -333,7 +348,7 @@ FORMAT: {FORMAT_GUIDES.get(format_type, FORMAT_GUIDES['hook_insight_cta'])}
 RULES:
 - Maximum 280 words
 - No hashtags unless they naturally fit (max 3 if used)
-- No emojis unless they add meaning
+- EMOJI USAGE (strategic, not decorative): Use 1-3 emojis maximum per post. Place them at the start of key insight lines or bullet points — never in the opening hook. Choose contextually relevant ones: 📊 data/stats, 💡 insight/idea, 🎯 goal/focus, ⚡ speed/impact, 🔑 key point, 🚀 growth/launch, ✅ result/win. Never stack 2+ emojis together.
 - Write in the EXACT brand voice described in the context
 - The post must sound human, authentic, and from direct experience
 - End with either a question, a bold statement, or a simple call-to-action
@@ -353,7 +368,8 @@ RULES:
 - Tweet 1: The hook — must be the most compelling single sentence that makes people want to read more. Start with a number or powerful claim.
 - Tweets 2-{tweet_count-1}: Each tweet = one clear idea. 240 chars max. Each standalone but connects to the thread.
 - Tweet {tweet_count}: CTA or powerful close — what's the takeaway action?
-- Use "🧵" only in tweet 1 to signal a thread
+- Tweet 1: Start with "🧵" to signal a thread, then the hook
+- Tweets 2 onwards: open each with ONE contextually relevant emoji (📊 🎯 💡 ⚡ 🔑 ✅ 🚀 🔥) that matches the tweet's idea
 - Keep language tight, punchy, no filler words
 - Each tweet must be able to stand alone but flows naturally in sequence
 
@@ -420,7 +436,7 @@ Structure requirements:
 - Meta Description (155 chars max, compelling, includes keyword)
 - H1 Heading (different from title but includes keyword naturally)
 - Introduction (hook + thesis, 80-100 words)
-- 4-5 H2 sections with detailed, valuable content
+- 4-5 H2 sections with detailed, valuable content — prefix each H2 with ONE relevant emoji (e.g. ## 🎯 Your Strategy, ## 📊 The Data, ## 💡 Key Insights, ## ⚡ How to Execute, ## ✅ Next Steps)
 - Each section: 150-250 words with concrete examples
 - Conclusion with key takeaway + subtle CTA
 - Internal linking opportunities (suggest 2-3 anchor texts)
@@ -982,10 +998,10 @@ SOURCE CONTENT:
 
 Create ALL of the following from this single piece:
 
-1. LINKEDIN_POSTS: 5 distinct LinkedIn posts (different angles, formats)
-2. TWITTER_THREAD: 6-tweet thread highlighting the best insight
-3. EMAIL_NEWSLETTER: One email newsletter section (subject + body, 150 words)
-4. INSTAGRAM_CAPTIONS: 3 Instagram captions (different tones: professional, casual, inspiring)
+1. LINKEDIN_POSTS: 5 distinct LinkedIn posts (different angles, formats). Each may use 1-3 strategic emojis (📊💡🎯⚡🔑) — never in the opening hook line, only as visual anchors for key points.
+2. TWITTER_THREAD: 6-tweet thread. Tweet 1 starts with 🧵. Each subsequent tweet opens with one relevant emoji matching its idea.
+3. EMAIL_NEWSLETTER: One email newsletter section (subject + body, 150 words). Minimal emojis — subject line may have one, body uses them only for bullet-point anchors.
+4. INSTAGRAM_CAPTIONS: 3 Instagram captions (different tones: professional, casual, inspiring). Instagram-appropriate emoji use: 3-6 emojis woven naturally into each caption, not dumped at the end. Use them as punctuation replacements and visual rhythm.
 5. CAROUSEL_OUTLINE: Outline for 8-slide LinkedIn carousel (just slide headlines)
 6. KEY_QUOTES: 3 pull quotes that could be made into graphics
 

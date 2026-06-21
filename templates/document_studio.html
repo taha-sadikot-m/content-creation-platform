@@ -81,7 +81,7 @@
 .idea-card:nth-child(even) { border-right: none; }
 .idea-card:nth-last-child(-n+2) { border-bottom: none; }
 .idea-card:hover { background: var(--accent-light, #ede9fe); }
-.idea-card-emoji { font-size: 14px; }
+.idea-card-emoji { display:flex; align-items:center; margin-bottom:6px; color:var(--accent); }
 .idea-card-title { font-size: 10px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
 .idea-card-format { font-size: 9px; color: var(--text-muted); }
 .ideas-loading {
@@ -140,11 +140,11 @@
 
   <div class="ds-header">
     <div style="display:flex;align-items:center;gap:10px;">
-      <div style="font-size:18px;font-weight:800;color:var(--text-primary);">📑 Document Studio</div>
+      <div style="font-size:18px;font-weight:800;color:var(--text-primary);">Document Studio</div>
       {% if brand %}
-      <span class="brand-context-badge">🧠 {{ brand.name }}</span>
+      <span class="brand-context-badge"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> {{ brand.name }}</span>
       {% else %}
-      <a href="/brand-setup" class="brand-context-badge no-brand" style="text-decoration:none;">⚪ Set up brand →</a>
+      <a href="/brand-setup" class="brand-context-badge no-brand" style="text-decoration:none;"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="12" r="10"/></svg> Set up brand →</a>
       {% endif %}
     </div>
   </div>
@@ -157,7 +157,7 @@
       <!-- AI Ideas -->
       <div class="ideas-panel">
         <div class="ideas-header">
-          <div class="ideas-header-title">✨ Document Ideas</div>
+          <div class="ideas-header-title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z"/></svg> Document Ideas</div>
           <button class="ideas-refresh" onclick="loadIdeas()" title="Refresh">↻</button>
         </div>
         <div class="ideas-grid" id="ideas-grid">
@@ -170,9 +170,9 @@
 
       <!-- Doc type tabs -->
       <div class="doc-tabs">
-        <div class="doc-tab active" id="tab-docx" onclick="switchDocType('docx',this)">📄 Word</div>
-        <div class="doc-tab" id="tab-pptx" onclick="switchDocType('pptx',this)">📊 Slides</div>
-        <div class="doc-tab" id="tab-xlsx" onclick="switchDocType('xlsx',this)">📈 Excel</div>
+        <div class="doc-tab active" id="tab-docx" onclick="switchDocType('docx',this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Word</div>
+        <div class="doc-tab" id="tab-pptx" onclick="switchDocType('pptx',this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Slides</div>
+        <div class="doc-tab" id="tab-xlsx" onclick="switchDocType('xlsx',this)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg> Excel</div>
       </div>
 
       <!-- Form area -->
@@ -288,7 +288,7 @@
         </div>
         <div class="output-card-body" id="doc-output-area">
           <div class="empty-state">
-            <div class="empty-state-icon">📑</div>
+            <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
             <div class="empty-state-title">Ready to generate</div>
             <div class="empty-state-desc">Click an idea or fill in the form, then hit Generate.</div>
           </div>
@@ -347,10 +347,15 @@ let _docIdeas = [];
 
 function renderIdeas(ideas) {
   _docIdeas = ideas;
-  const DOC_ICONS = {docx:'📄', pptx:'📊', xlsx:'📈'};
+  const DOC_ICONS = {
+    docx: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+    pptx: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    xlsx: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>`,
+  };
+  const fallbackIcon = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
   document.getElementById('ideas-grid').innerHTML = ideas.map((idea, i) => `
     <div class="idea-card" onclick="applyIdea(${i})">
-      <div class="idea-card-emoji">${DOC_ICONS[idea.values?.doc_type] || idea.emoji || '📑'}</div>
+      <div class="idea-card-emoji">${DOC_ICONS[idea.values?.doc_type] || fallbackIcon}</div>
       <div class="idea-card-title">${idea.title}</div>
       <div class="idea-card-format">${(idea.values?.doc_type || '').toUpperCase()} · ${idea.values?.sub_type?.replace(/_/g,' ') || ''}</div>
     </div>
@@ -428,7 +433,7 @@ async function generateDoc(type) {
   try {
     const res = await apiFetch('/api/documents/generate', {method:'POST', body: JSON.stringify(payload)});
     if (res.success) {
-      const iconMap = {docx:'📄', pptx:'📊', xlsx:'📈'};
+      const iconMap = {docx:'', pptx:'', xlsx:''};
       outputArea.innerHTML = `
         <div style="text-align:center;padding:40px 0 32px;">
           <div style="font-size:52px;margin-bottom:16px;">${iconMap[type]}</div>
@@ -445,14 +450,17 @@ async function generateDoc(type) {
             <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">${res.outline.replace(/\n/g,'<br>')}</div>
           </div>` : ''}`;
       subtitle.textContent = `${type.toUpperCase()} document ready`;
-      showToast('Document generated! ✓', 'success');
+      showToast('Document generated', 'success');
     } else {
-      outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Failed</div><div class="empty-state-desc">${res.error}</div></div>`;
+      outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-state-title">Generation Failed</div><div class="empty-state-desc">${res.error || 'Unknown error'}</div></div>`;
+      showToast(res.error || 'Generation failed', 'error');
     }
   } catch(e) {
-    outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+    outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+    showToast('Error: ' + e.message, 'error');
   }
-  btn.disabled = false; btn.innerHTML = originalHTML;
+  btn.disabled = false;
+  btn.innerHTML = originalHTML;
 }
 
 // Init
