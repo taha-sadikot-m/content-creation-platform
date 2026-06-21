@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% block title %}Repurpose Engine{% endblock %}
+{% block breadcrumb %}Repurpose Engine{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Repurpose Engine</div>
+  <div class="page-subtitle">Take one piece of content and turn it into 10+ formats instantly. Paste a blog, video transcript, or any content — AI does the rest.</div>
+</div>
+
+<div class="grid-aside">
+  <!-- Left: Source Content + Trending -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-icon icon-accent">♻️</div>
+          <div class="card-title">Source Content</div>
+        </div>
+      </div>
+      <div class="card-body form-stack">
+        <div class="tabs" style="margin-bottom:16px;">
+          <button class="tab active" onclick="switchSource('paste', this)">Paste Content</button>
+          <button class="tab" onclick="switchSource('library', this)">From Library</button>
+          <button class="tab" onclick="switchSource('url', this)">From URL</button>
+        </div>
+
+        <div id="source-paste">
+          <div class="form-group">
+            <label class="form-label required">Paste Your Content</label>
+            <textarea class="textarea" id="source-content" rows="8" placeholder="Paste your blog post, video transcript, LinkedIn article, podcast script, or any long-form content here..."></textarea>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;">
+              <div class="form-hint">Minimum 100 words for best results</div>
+              <span class="badge badge-secondary" id="word-count">0 words</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="source-url" class="hidden">
+          <div class="form-group">
+            <label class="form-label">Content URL</label>
+            <div class="input-group">
+              <input type="url" class="input" id="source-url-input" placeholder="https://yourblog.com/article">
+              <button class="btn btn-secondary" onclick="scrapeSourceUrl()">Fetch</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="source-library" class="hidden">
+          <div style="font-size:13px;color:var(--text-secondary);padding:16px;text-align:center;">
+            <a href="{{ url_for('content_library') }}" class="btn btn-secondary btn-sm">Open Content Library →</a>
+            <div style="margin-top:8px;">Then click "Repurpose" on any item</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Output Formats to Generate</label>
+          <div id="format-checkboxes" style="display:flex;flex-wrap:wrap;gap:8px;">
+            {% set formats = [
+              ('linkedin_post', '💼 LinkedIn Post'),
+              ('twitter_thread', '🐦 Twitter Thread'),
+              ('email', '✉️ Email Newsletter'),
+              ('blog_summary', '📝 Blog Summary'),
+              ('ad_copy', '📣 Ad Copy'),
+              ('carousel_script', '📊 Carousel Script'),
+              ('podcast_outline', '🎙️ Podcast Outline'),
+              ('sales_email', '🤝 Sales Email'),
+              ('key_takeaways', '💡 Key Takeaways'),
+              ('quotes', '💬 Quotable Snippets')
+            ] %}
+            {% for val, label in formats %}
+            <label style="display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:500;background:var(--surface);transition:all var(--t-fast);" class="format-checkbox-label">
+              <input type="checkbox" value="{{ val }}" checked style="accent-color:var(--accent);">
+              {{ label }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-full" id="repurpose-btn" onclick="repurposeContent()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+          Repurpose Content
+        </button>
+      </div>
+    </div>
+
+    <!-- Trending Topics -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-icon icon-orange">🔥</div>
+          <div>
+            <div class="card-title">Trending Topics</div>
+            <div class="card-subtitle">AI-researched for your industry</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadTrending()">Refresh</button>
+      </div>
+      <div class="card-body" id="trending-area">
+        <div class="empty-state" style="padding:24px 0;">
+          <div class="empty-state-icon">🔍</div>
+          <div class="empty-state-title">No trending topics yet</div>
+          <div class="empty-state-desc">Click Refresh to fetch trending topics for your brand's industry.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Repurposed Outputs -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-icon icon-green">✨</div>
+          <div>
+            <div class="card-title">Repurposed Outputs</div>
+            <div class="card-subtitle" id="output-subtitle">10 formats from 1 piece</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;" id="output-actions" style="display:none">
+          <button class="btn btn-ghost btn-sm" onclick="copyAllOutputs()">Copy All</button>
+          <button class="btn btn-secondary btn-sm" onclick="saveAllToLibrary()">Save All</button>
+        </div>
+      </div>
+      <div class="card-body" id="repurpose-output">
+        <div class="empty-state">
+          <div class="empty-state-icon">♻️</div>
+          <div class="empty-state-title">Nothing repurposed yet</div>
+          <div class="empty-state-desc">Paste content on the left and click Repurpose.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Markdown prose styles for repurposed output cards */
+.rp-md h1,.rp-md h2,.rp-md h3 { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; color:var(--text); margin:14px 0 6px; }
+.rp-md h1 { font-size:17px; }
+.rp-md h2 { font-size:15px; }
+.rp-md h3 { font-size:13px; }
+.rp-md p  { margin:0 0 10px; line-height:1.7; color:var(--text-light); font-size:13px; }
+.rp-md p:last-child { margin-bottom:0; }
+.rp-md ul,.rp-md ol { padding-left:20px; margin:6px 0 10px; }
+.rp-md li { margin-bottom:5px; line-height:1.65; color:var(--text-light); font-size:13px; }
+.rp-md strong { color:var(--text); font-weight:700; }
+.rp-md em { font-style:italic; }
+.rp-md blockquote { border-left:3px solid var(--primary); padding:6px 12px; margin:10px 0; color:var(--text-light); font-style:italic; background:var(--accent-light); border-radius:0 var(--r-sm) var(--r-sm) 0; }
+.rp-md code { background:var(--bg); border-radius:4px; padding:1px 5px; font-size:12px; font-family:monospace; color:var(--primary); }
+.rp-md hr { border:none; border-top:1px solid var(--border); margin:12px 0; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let repurposedData = null;
+
+document.getElementById('source-content').addEventListener('input', function() {
+  const words = this.value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('word-count').textContent = `${words} words`;
+});
+
+function switchSource(type, tab) {
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  ['paste','url','library'].forEach(t => {
+    document.getElementById(`source-${t}`).classList.toggle('hidden', t !== type);
+  });
+}
+
+async function scrapeSourceUrl() {
+  const url = document.getElementById('source-url-input').value.trim();
+  if (!url) return;
+  showToast('Fetching content...', 'info');
+  try {
+    const res = await apiFetch('/api/brand/scrape', {method:'POST', body: JSON.stringify({url})});
+    if (res.success && res.data) {
+      document.getElementById('source-content').value = res.data.content || res.data.summary || '';
+      switchSource('paste', document.querySelector('.tabs .tab'));
+      showToast('Content fetched!', 'success');
+    }
+  } catch(e) { showToast('Fetch failed', 'error'); }
+}
+
+async function repurposeContent() {
+  const content = document.getElementById('source-content').value.trim();
+  if (!content || content.split(/\s+/).length < 30) {
+    showToast('Please paste at least 30 words of content', 'error');
+    return;
+  }
+
+  const selectedFormats = Array.from(document.querySelectorAll('#format-checkboxes input:checked')).map(i => i.value);
+  if (!selectedFormats.length) { showToast('Select at least one output format', 'error'); return; }
+
+  const btn = document.getElementById('repurpose-btn');
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner"></div> Repurposing...`;
+
+  const output = document.getElementById('repurpose-output');
+  output.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">${selectedFormats.map(()=>`<div class="skeleton" style="height:80px;border-radius:var(--r);"></div>`).join('')}</div>`;
+
+  try {
+    const res = await apiFetch('/api/repurpose/content', {
+      method: 'POST',
+      body: JSON.stringify({content, formats: selectedFormats})
+    });
+
+    if (res.success) {
+      repurposedData = res.outputs;
+      renderOutputs(res.outputs);
+      document.getElementById('output-actions').style.display = '';
+      document.getElementById('output-subtitle').textContent = `${Object.keys(res.outputs).length} formats generated`;
+      showToast('Content repurposed!', 'success');
+    } else {
+      output.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Failed</div><div class="empty-state-desc">${res.error}</div></div>`;
+    }
+  } catch(e) {
+    output.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Repurpose Content`;
+}
+
+const formatLabels = {
+  linkedin_post: '💼 LinkedIn Post',
+  twitter_thread: '🐦 Twitter Thread',
+  email: '✉️ Email Newsletter',
+  blog_summary: '📝 Blog Summary',
+  ad_copy: '📣 Ad Copy',
+  carousel_script: '📊 Carousel Script',
+  podcast_outline: '🎙️ Podcast Outline',
+  sales_email: '🤝 Sales Email',
+  key_takeaways: '💡 Key Takeaways',
+  quotes: '💬 Quotable Snippets'
+};
+
+function renderMd(text) {
+  if (text == null) return '<em style="color:var(--text-light)">No content</em>';
+  if (typeof text === 'object') text = JSON.stringify(text, null, 2);
+  text = String(text).trim();
+  if (!text) return '<em style="color:var(--text-light)">No content</em>';
+  if (typeof marked !== 'undefined') {
+    marked.setOptions({ breaks: true, gfm: true });
+    return marked.parse(text);
+  }
+  // Fallback: minimal inline render
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/^### (.*$)/gm,'<h3>$1</h3>')
+    .replace(/^## (.*$)/gm,'<h2>$1</h2>')
+    .replace(/^# (.*$)/gm,'<h1>$1</h1>')
+    .replace(/\n/g,'<br>');
+}
+
+function wordCount(content) {
+  if (!content) return 0;
+  const str = typeof content === 'string' ? content : JSON.stringify(content);
+  return str.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function renderOutputs(outputs) {
+  const out = document.getElementById('repurpose-output');
+  out.innerHTML = Object.entries(outputs).map(([format, content], i) => `
+    <div class="variant-card fade-in" style="animation-delay:${i * 0.06}s;">
+      <div class="variant-card-header">
+        <div class="variant-card-label">${formatLabels[format] || format}</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-secondary">${wordCount(content)} words</span>
+          <button class="btn btn-ghost btn-icon-sm" onclick="copyOutput('${format}')" title="Copy">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rp-md" id="output-${format}" style="padding:14px;max-height:220px;overflow:hidden;position:relative;">
+        ${renderMd(content)}
+        <div style="position:absolute;bottom:0;left:0;right:0;height:48px;background:linear-gradient(transparent,var(--card,#fff));display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="expandOutput('${format}')">Show more ↓</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyOutput(format) {
+  const el = document.getElementById(`output-${format}`);
+  navigator.clipboard.writeText(el.innerText).then(() => showToast('Copied!', 'success'));
+}
+
+function expandOutput(format) {
+  const el = document.getElementById(`output-${format}`);
+  el.style.maxHeight = 'none';
+  el.querySelector('div:last-child').style.display = 'none';
+}
+
+function copyAllOutputs() {
+  if (!repurposedData) return;
+  const all = Object.entries(repurposedData).map(([f, c]) => `=== ${formatLabels[f] || f} ===\n${c}`).join('\n\n');
+  navigator.clipboard.writeText(all).then(() => showToast('All outputs copied!', 'success'));
+}
+
+async function saveAllToLibrary() {
+  showToast('Saving to library...', 'info');
+  try {
+    const res = await apiFetch('/api/repurpose/save', {method:'POST', body: JSON.stringify({outputs: repurposedData})});
+    if (res.success) showToast('Saved to library!', 'success');
+  } catch(e) {}
+}
+
+async function loadTrending() {
+  const area = document.getElementById('trending-area');
+  area.innerHTML = `<div class="skeleton" style="height:200px;border-radius:var(--r);"></div>`;
+  try {
+    const res = await apiFetch('/api/repurpose/trending');
+    if (res.success && res.topics) {
+      area.innerHTML = res.topics.map((t, i) => `
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;${i>0?'border-top:1px solid var(--border);':''}">
+          <div style="min-width:22px;height:22px;border-radius:50%;background:var(--accent-light);color:var(--accent);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;">${i+1}</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px;">${t.title}</div>
+            <div style="font-size:12px;color:var(--text-muted);">${t.why || ''}</div>
+          </div>
+          <button class="btn btn-ghost btn-icon-sm" onclick="useTopic('${encodeURIComponent(t.title)}')" title="Use this topic">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+          </button>
+        </div>
+      `).join('');
+    } else {
+      area.innerHTML = `<div class="empty-state" style="padding:16px 0;"><div class="empty-state-desc">Could not fetch trends. Add your Tavily API key to enable this.</div></div>`;
+    }
+  } catch(e) {
+    area.innerHTML = `<div class="empty-state" style="padding:16px 0;"><div class="empty-state-desc">Error fetching trends.</div></div>`;
+  }
+}
+
+function useTopic(encoded) {
+  const topic = decodeURIComponent(encoded);
+  document.getElementById('source-content').value = `Write repurposed content about: ${topic}`;
+  document.getElementById('source-content').focus();
+}
+
+// Load trending on page load
+loadTrending();
+</script>
+{% endblock %}

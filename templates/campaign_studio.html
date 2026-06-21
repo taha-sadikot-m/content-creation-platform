@@ -1,0 +1,975 @@
+{% extends "base.html" %}
+{% block title %}Campaign Studio{% endblock %}
+{% block breadcrumb %}Campaign Studio{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Layout ─────────────────────────────────────────────────── */
+.cs-layout {
+  display: flex;
+  gap: 0;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+}
+
+/* ── Left Panel ─────────────────────────────────────────────── */
+.cs-panel {
+  width: 320px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.cs-panel-header {
+  padding: 24px 24px 0;
+}
+.cs-panel-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 4px;
+}
+.cs-panel-sub {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--text-light);
+  margin: 0 0 20px;
+}
+.cs-panel-body {
+  padding: 0 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Form fields ─────────────────────────────────────────────── */
+.cs-field label {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-light);
+  margin-bottom: 8px;
+}
+.cs-field textarea,
+.cs-field input[type="text"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+  resize: vertical;
+  transition: border-color .15s;
+  box-sizing: border-box;
+}
+.cs-field textarea:focus,
+.cs-field input[type="text"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(209,80,0,.08);
+}
+.cs-field textarea { min-height: 80px; }
+
+/* Pills */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pill {
+  padding: 5px 12px;
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all .15s;
+  user-select: none;
+}
+.pill:hover { border-color: var(--primary); color: var(--primary); }
+.pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(209,80,0,.25);
+}
+
+/* Count stepper */
+.count-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  width: fit-content;
+}
+.count-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: #FAFAFA;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.count-btn:hover { background: var(--accent-light); color: var(--primary); }
+.count-display {
+  width: 52px;
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  border-left: 1.5px solid var(--border);
+  border-right: 1.5px solid var(--border);
+  padding: 6px 0;
+}
+.count-hint {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+/* Generate button */
+.cs-generate-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-md);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 14px rgba(209,80,0,.25);
+}
+.cs-generate-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(209,80,0,.35); }
+.cs-generate-btn:active { transform: translateY(0); }
+.cs-generate-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 70%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  transition: left .5s ease;
+}
+.cs-generate-btn:hover::before { left: 130%; }
+.cs-generate-btn:disabled {
+  opacity: .7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Progress bar */
+.cs-progress-wrap {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--accent-light);
+  border: 1.5px solid var(--accent-border);
+  border-radius: var(--r-md);
+}
+.cs-progress-wrap.visible { display: flex; }
+.cs-progress-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.cs-progress-bar-track {
+  height: 4px;
+  background: rgba(209,80,0,.15);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.cs-progress-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 99px;
+  width: 0%;
+  transition: width .4s ease;
+}
+.cs-progress-count {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  color: var(--text-light);
+}
+
+/* ── Right: Results Canvas ───────────────────────────────────── */
+.cs-canvas {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--bg);
+  padding: 28px;
+}
+
+/* Empty state */
+.cs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  text-align: center;
+  padding-bottom: 60px;
+}
+.cs-empty-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cs-empty-icon svg { color: var(--primary); }
+.cs-empty h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+.cs-empty p {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text-light);
+  margin: 0;
+  max-width: 320px;
+  line-height: 1.6;
+}
+
+/* Campaign header bar */
+.cs-campaign-header {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cs-campaign-header.visible { display: flex; }
+.cs-campaign-meta h2 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0 0 4px;
+}
+.cs-campaign-meta p {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: var(--text-light);
+  margin: 0;
+}
+.cs-header-actions { display: flex; gap: 8px; }
+
+/* Posts grid */
+.cs-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+/* Post card */
+.cs-post-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow .2s, transform .2s;
+}
+.cs-post-card:hover {
+  box-shadow: 0 8px 30px rgba(0,0,0,.08);
+  transform: translateY(-2px);
+}
+
+/* Post number badge */
+.cs-post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.cs-post-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cs-post-angle {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-platform-badge {
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.badge-linkedin  { background: #E8F0FE; color: #1D4ED8; }
+.badge-instagram { background: #FDF2F8; color: #9D174D; }
+.badge-twitter   { background: #E0F2FE; color: #0369A1; }
+.badge-facebook  { background: #EFF6FF; color: #1E3A8A; }
+
+/* Image area */
+.cs-post-image-wrap {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #F5F5F5;
+  overflow: hidden;
+}
+.cs-post-image-wrap.square { aspect-ratio: 1/1; }
+.cs-post-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cs-post-image-skeleton {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #F5F5F5 25%, #EBEBEB 50%, #F5F5F5 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s infinite;
+}
+@keyframes skeleton-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.cs-post-no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #CCC;
+}
+
+/* Caption area */
+.cs-post-body {
+  padding: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs-post-hook {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+.cs-post-caption {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--text-light);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cs-post-hashtags {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+/* Card actions */
+.cs-post-actions {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cs-act-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  background: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all .15s;
+}
+.cs-act-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--accent-light); }
+.cs-act-btn svg { flex-shrink: 0; }
+
+/* Error state for a card */
+.cs-post-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  gap: 8px;
+  color: #EF4444;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Skeleton card (loading placeholder) */
+.cs-skeleton-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.cs-skeleton-img {
+  aspect-ratio: 16/9;
+  background: linear-gradient(90deg, #F5F5F5 25%, #EBEBEB 50%, #F5F5F5 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s infinite;
+}
+.cs-skeleton-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.cs-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #F5F5F5 25%, #EBEBEB 50%, #F5F5F5 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s infinite;
+}
+.cs-skeleton-line.short { width: 60%; }
+.cs-skeleton-line.med   { width: 80%; }
+
+/* Export all button */
+.btn-outline-primary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  text-decoration: none;
+}
+.btn-outline-primary:hover {
+  background: var(--accent-light);
+  box-shadow: 0 2px 8px rgba(209,80,0,.15);
+}
+
+/* Divider */
+.cs-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .cs-layout { flex-direction: column; height: auto; }
+  .cs-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+  .cs-canvas { padding: 16px; }
+  .cs-posts-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cs-layout">
+
+  <!-- ── Left: Config Panel ──────────────────────────────────── -->
+  <div class="cs-panel">
+    <div class="cs-panel-header">
+      <h2 class="cs-panel-title">Campaign Creator</h2>
+      <p class="cs-panel-sub">Generate a full series of sequential posts for any topic or campaign.</p>
+    </div>
+    <div class="cs-panel-body">
+
+      <!-- Topic -->
+      <div class="cs-field">
+        <label>Campaign Topic or Theme</label>
+        <textarea id="cs-topic" rows="3"
+          placeholder="e.g. 'The future of remote leadership' or '30-day journey to executive presence'"></textarea>
+      </div>
+
+      <!-- Platform -->
+      <div class="cs-field">
+        <label>Platform</label>
+        <div class="pill-row" id="cs-platform">
+          <div class="pill active" data-val="linkedin" onclick="selectPill('cs-platform', this)">
+            <svg style="display:inline;vertical-align:-2px;margin-right:4px" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </div>
+          <div class="pill" data-val="instagram" onclick="selectPill('cs-platform', this)">
+            <svg style="display:inline;vertical-align:-2px;margin-right:4px" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+            Instagram
+          </div>
+          <div class="pill" data-val="twitter" onclick="selectPill('cs-platform', this)">
+            <svg style="display:inline;vertical-align:-2px;margin-right:4px" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.629L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+            X / Twitter
+          </div>
+          <div class="pill" data-val="facebook" onclick="selectPill('cs-platform', this)">
+            <svg style="display:inline;vertical-align:-2px;margin-right:4px" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Style -->
+      <div class="cs-field">
+        <label>Visual Style</label>
+        <div class="pill-row" id="cs-style">
+          <div class="pill active" data-val="cinematic" onclick="selectPill('cs-style', this)">Cinematic</div>
+          <div class="pill" data-val="corporate" onclick="selectPill('cs-style', this)">Corporate</div>
+          <div class="pill" data-val="documentary" onclick="selectPill('cs-style', this)">Documentary</div>
+          <div class="pill" data-val="illustrated" onclick="selectPill('cs-style', this)">Illustrated</div>
+        </div>
+      </div>
+
+      <!-- Tone -->
+      <div class="cs-field">
+        <label>Content Tone</label>
+        <div class="pill-row" id="cs-tone">
+          <div class="pill active" data-val="professional" onclick="selectPill('cs-tone', this)">Professional</div>
+          <div class="pill" data-val="inspirational" onclick="selectPill('cs-tone', this)">Inspirational</div>
+          <div class="pill" data-val="educational" onclick="selectPill('cs-tone', this)">Educational</div>
+          <div class="pill" data-val="storytelling" onclick="selectPill('cs-tone', this)">Storytelling</div>
+          <div class="pill" data-val="contrarian" onclick="selectPill('cs-tone', this)">Contrarian</div>
+        </div>
+      </div>
+
+      <div class="cs-divider"></div>
+
+      <!-- Number of posts -->
+      <div class="cs-field">
+        <label>Number of Posts</label>
+        <div class="count-stepper">
+          <button class="count-btn" onclick="adjustCount(-1)">−</button>
+          <div class="count-display" id="cs-count-display">7</div>
+          <button class="count-btn" onclick="adjustCount(1)">+</button>
+        </div>
+        <div class="count-hint" id="cs-count-hint">~7 days of content</div>
+      </div>
+      <input type="hidden" id="cs-count" value="7">
+
+      <!-- Progress -->
+      <div class="cs-progress-wrap" id="cs-progress">
+        <div class="cs-progress-label" id="cs-progress-label">Generating campaign plan…</div>
+        <div class="cs-progress-bar-track">
+          <div class="cs-progress-bar-fill" id="cs-progress-fill"></div>
+        </div>
+        <div class="cs-progress-count" id="cs-progress-count"></div>
+      </div>
+
+      <!-- Generate -->
+      <button class="cs-generate-btn" id="cs-gen-btn" onclick="generateCampaign()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>
+        </svg>
+        <span id="cs-gen-label">Generate Campaign</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ── Right: Canvas ──────────────────────────────────────── -->
+  <div class="cs-canvas" id="cs-canvas">
+
+    <!-- Empty state -->
+    <div class="cs-empty" id="cs-empty">
+      <div class="cs-empty-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </div>
+      <h3>Your campaign will appear here</h3>
+      <p>Enter a topic, choose your settings, and click Generate Campaign to create a full sequential series of AI-powered posts.</p>
+    </div>
+
+    <!-- Campaign header (shown after generation) -->
+    <div class="cs-campaign-header" id="cs-campaign-header">
+      <div class="cs-campaign-meta">
+        <h2 id="cs-campaign-title">Campaign</h2>
+        <p id="cs-campaign-sub"></p>
+      </div>
+      <div class="cs-header-actions">
+        <button class="btn-outline-primary" onclick="copyAllCaptions()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy All Captions
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="generateCampaign()">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>
+          </svg>
+          Regenerate
+        </button>
+      </div>
+    </div>
+
+    <!-- Posts grid -->
+    <div class="cs-posts-grid" id="cs-posts-grid"></div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ── State ──────────────────────────────────────────────── */
+let currentPlatform = 'linkedin';
+let currentStyle    = 'cinematic';
+let currentTone     = 'professional';
+let currentCount    = 7;
+let campaignPosts   = [];
+
+/* ── Pill selector ──────────────────────────────────────── */
+function selectPill(groupId, el) {
+  document.querySelectorAll(`#${groupId} .pill`).forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const val = el.dataset.val;
+  if (groupId === 'cs-platform') currentPlatform = val;
+  if (groupId === 'cs-style')    currentStyle    = val;
+  if (groupId === 'cs-tone')     currentTone     = val;
+}
+
+/* ── Post count stepper ─────────────────────────────────── */
+const countHints = {
+  3: '~3 posts', 5: '~5 posts — a quick burst', 7: '~7 days of content',
+  10: '~2 weeks of content', 14: '~2 week campaign', 21: '~3 week campaign',
+  30: '~30 days — full month',
+};
+
+function adjustCount(delta) {
+  const vals = [3, 5, 7, 10, 14, 21, 30];
+  let idx = vals.indexOf(currentCount);
+  idx = Math.max(0, Math.min(vals.length - 1, idx + delta));
+  currentCount = vals[idx];
+  document.getElementById('cs-count').value = currentCount;
+  document.getElementById('cs-count-display').textContent = currentCount;
+  document.getElementById('cs-count-hint').textContent = countHints[currentCount] || `${currentCount} posts`;
+}
+
+/* ── Skeleton placeholders ──────────────────────────────── */
+function renderSkeletons(n, isSquare) {
+  const grid = document.getElementById('cs-posts-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    grid.innerHTML += `
+      <div class="cs-skeleton-card">
+        <div class="cs-skeleton-img${isSquare ? ' square' : ''}"></div>
+        <div class="cs-skeleton-body">
+          <div class="cs-skeleton-line med"></div>
+          <div class="cs-skeleton-line short"></div>
+          <div class="cs-skeleton-line med"></div>
+          <div class="cs-skeleton-line short"></div>
+        </div>
+      </div>`;
+  }
+}
+
+/* ── Progress helpers ───────────────────────────────────── */
+function setProgress(label, pct, countText) {
+  const wrap = document.getElementById('cs-progress');
+  wrap.classList.add('visible');
+  document.getElementById('cs-progress-label').textContent = label;
+  document.getElementById('cs-progress-fill').style.width  = pct + '%';
+  document.getElementById('cs-progress-count').textContent = countText || '';
+}
+function hideProgress() {
+  document.getElementById('cs-progress').classList.remove('visible');
+  document.getElementById('cs-progress-fill').style.width = '0%';
+}
+
+/* ── Main generator ─────────────────────────────────────── */
+async function generateCampaign() {
+  const topic = document.getElementById('cs-topic').value.trim();
+  if (!topic) {
+    showToast('Please enter a campaign topic first.', 'warning');
+    document.getElementById('cs-topic').focus();
+    return;
+  }
+
+  const btn = document.getElementById('cs-gen-btn');
+  btn.disabled = true;
+  document.getElementById('cs-gen-label').textContent = 'Generating…';
+
+  const isSquare = currentPlatform === 'instagram';
+  const count = currentCount;
+
+  // Show empty → skeleton → header
+  document.getElementById('cs-empty').style.display = 'none';
+  document.getElementById('cs-campaign-header').classList.remove('visible');
+  renderSkeletons(count, isSquare);
+  setProgress('Generating campaign plan…', 10, `Planning ${count} posts`);
+
+  // Animate progress while waiting
+  let fakePct = 10;
+  const fakeTimer = setInterval(() => {
+    fakePct = Math.min(fakePct + 3, 75);
+    setProgress('Generating posts & images (this can take a moment)…', fakePct,
+      `Generating ${count} posts with AI images…`);
+  }, 1200);
+
+  try {
+    const res = await apiFetch('/api/campaign/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        topic, platform: currentPlatform, style: currentStyle,
+        tone: currentTone, num_posts: count,
+      }),
+    });
+
+    clearInterval(fakeTimer);
+
+    if (!res.success) {
+      hideProgress();
+      showToast(res.error || 'Generation failed', 'error');
+      renderSkeletons(0);
+      document.getElementById('cs-empty').style.display = 'flex';
+      return;
+    }
+
+    setProgress('Rendering posts…', 95, `${res.posts.length} posts ready`);
+    campaignPosts = res.posts;
+
+    // Campaign header
+    const platLabel = { linkedin: 'LinkedIn', instagram: 'Instagram', twitter: 'X / Twitter', facebook: 'Facebook' };
+    document.getElementById('cs-campaign-title').textContent = topic.length > 50 ? topic.slice(0, 50) + '…' : topic;
+    document.getElementById('cs-campaign-sub').textContent =
+      `${res.posts.length} posts · ${platLabel[currentPlatform] || currentPlatform} · ${currentStyle} · ${currentTone}`;
+    document.getElementById('cs-campaign-header').classList.add('visible');
+
+    renderPosts(res.posts, currentPlatform);
+
+    setProgress('Done!', 100, `${res.posts.length} posts generated`);
+    setTimeout(hideProgress, 1000);
+    showToast(`${res.posts.length} posts generated successfully!`, 'success');
+
+  } catch (err) {
+    clearInterval(fakeTimer);
+    hideProgress();
+    showToast('Something went wrong. Please try again.', 'error');
+    document.getElementById('cs-empty').style.display = 'flex';
+    renderSkeletons(0);
+  } finally {
+    btn.disabled = false;
+    document.getElementById('cs-gen-label').textContent = 'Generate Campaign';
+  }
+}
+
+/* ── Render posts ───────────────────────────────────────── */
+function renderPosts(posts, platform) {
+  const grid = document.getElementById('cs-posts-grid');
+  grid.innerHTML = '';
+  const isSquare = platform === 'instagram';
+  const badgeClass = {
+    linkedin: 'badge-linkedin', instagram: 'badge-instagram',
+    twitter: 'badge-twitter', facebook: 'badge-facebook',
+  }[platform] || 'badge-linkedin';
+  const platLabel = { linkedin: 'LinkedIn', instagram: 'Instagram', twitter: 'X / Twitter', facebook: 'Facebook' };
+
+  posts.forEach((post, idx) => {
+    if (post.error) {
+      grid.innerHTML += `
+        <div class="cs-post-card">
+          <div class="cs-post-header">
+            <div class="cs-post-num">${idx + 1}</div>
+            <div class="cs-post-angle">Generation failed</div>
+          </div>
+          <div class="cs-post-error">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <span>${escHtml(post.error)}</span>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const imgHtml = post.image && post.image.web_path
+      ? `<img src="${escHtml(post.image.web_path)}" alt="Post ${idx + 1}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=cs-post-no-image><svg viewBox=\\'0 0 24 24\\' width=\\'32\\' height=\\'32\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'1.5\\'><rect x=\\'3\\' y=\\'3\\' width=\\'18\\' height=\\'18\\' rx=\\'2\\'><path d=\\'M3 9h18\\'></path></rect></svg></div>'">`
+      : `<div class="cs-post-no-image"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>`;
+
+    const hashtags = (post.hashtags || []).map(h => `#${h.replace(/^#/, '')}`).join(' ');
+    const angle = post.angle || `Post ${idx + 1}`;
+
+    grid.innerHTML += `
+      <div class="cs-post-card" id="cs-card-${idx}">
+        <div class="cs-post-header">
+          <div class="cs-post-num">${idx + 1}</div>
+          <div class="cs-post-angle" title="${escHtml(angle)}">${escHtml(angle)}</div>
+          <span class="cs-platform-badge ${badgeClass}">${platLabel[platform] || platform}</span>
+        </div>
+        <div class="cs-post-image-wrap${isSquare ? ' square' : ''}">${imgHtml}</div>
+        <div class="cs-post-body">
+          <div class="cs-post-hook">${escHtml(post.hook || '')}</div>
+          <div class="cs-post-caption">${escHtml(post.caption || '')}</div>
+          ${post.cta ? `<div class="cs-post-caption" style="font-weight:600;color:var(--text);">${escHtml(post.cta)}</div>` : ''}
+          ${hashtags ? `<div class="cs-post-hashtags">${escHtml(hashtags)}</div>` : ''}
+        </div>
+        <div class="cs-post-actions">
+          <button class="cs-act-btn" onclick="copySingleCaption(${idx})">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Caption
+          </button>
+          ${post.image && post.image.web_path ? `
+          <button class="cs-act-btn" onclick="downloadImage('${escHtml(post.image.web_path)}', ${idx + 1})">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Image
+          </button>` : ''}
+          <button class="cs-act-btn" onclick="expandPost(${idx})">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            Expand
+          </button>
+        </div>
+      </div>`;
+  });
+}
+
+/* ── Helpers ────────────────────────────────────────────── */
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function copySingleCaption(idx) {
+  const post = campaignPosts[idx];
+  if (!post) return;
+  const text = [post.full_caption, post.hashtag_str].filter(Boolean).join('\n\n');
+  navigator.clipboard.writeText(text).then(() => showToast('Caption copied!', 'success'));
+}
+
+function copyAllCaptions() {
+  if (!campaignPosts.length) return;
+  const all = campaignPosts.map((p, i) => {
+    const text = [p.full_caption, p.hashtag_str].filter(Boolean).join('\n\n');
+    return `── Post ${i + 1}${p.angle ? ' · ' + p.angle : ''} ──\n${text}`;
+  }).join('\n\n\n');
+  navigator.clipboard.writeText(all).then(() => showToast('All captions copied!', 'success'));
+}
+
+function downloadImage(webPath, num) {
+  const a = document.createElement('a');
+  a.href = webPath;
+  a.download = `campaign-post-${num}.jpg`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function expandPost(idx) {
+  const post = campaignPosts[idx];
+  if (!post) return;
+
+  // Build a simple modal overlay
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  `;
+  overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    background:#fff;border-radius:16px;max-width:560px;width:100%;
+    max-height:88vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.2);
+  `;
+
+  const isSquare = currentPlatform === 'instagram';
+  const imgHtml = post.image && post.image.web_path
+    ? `<img src="${escHtml(post.image.web_path)}" style="width:100%;display:block;${isSquare ? 'aspect-ratio:1/1;' : 'aspect-ratio:16/9;'}object-fit:cover;" alt="Post image">`
+    : '';
+
+  const hashtags = (post.hashtags || []).map(h => `#${h.replace(/^#/, '')}`).join(' ');
+  const fullCaption = [post.hook, post.caption, post.cta].filter(Boolean).join('\n\n');
+
+  modal.innerHTML = `
+    ${imgHtml}
+    <div style="padding:24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;color:var(--text);">Post ${idx + 1}${post.angle ? ' · ' + escHtml(post.angle) : ''}</div>
+        </div>
+        <button onclick="this.closest('[style*=fixed]').remove()" style="border:none;background:none;cursor:pointer;color:#999;font-size:22px;line-height:1;">×</button>
+      </div>
+      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:10px;">${escHtml(post.hook || '')}</div>
+      <div style="font-family:'Inter',sans-serif;font-size:13px;color:#555;line-height:1.7;margin-bottom:10px;white-space:pre-line;">${escHtml(post.caption || '')}</div>
+      ${post.cta ? `<div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px;">${escHtml(post.cta)}</div>` : ''}
+      ${hashtags ? `<div style="font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:var(--primary);margin-bottom:16px;">${escHtml(hashtags)}</div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="copySingleCaption(${idx});this.closest('[style*=fixed]').remove()">Copy Caption + Hashtags</button>
+        ${post.image && post.image.web_path ? `<button class="btn btn-secondary btn-sm" onclick="downloadImage('${escHtml(post.image.web_path)}',${idx+1})">Download Image</button>` : ''}
+      </div>
+    </div>`;
+
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+}
+</script>
+{% endblock %}

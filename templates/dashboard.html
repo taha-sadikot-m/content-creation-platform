@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-top">
+    <div>
+      <div class="page-title">
+        {% if brand %}Good work, {{ brand.name.split()[0] if brand.name else 'Team' }} 👋{% else %}Welcome to SuiteContent{% endif %}
+      </div>
+      <div class="page-subtitle">
+        {% if brand %}Generate powerful, brand-consistent content for every channel.{% else %}Start by setting up your brand to unlock personalized content generation.{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if not brand %}
+<!-- Onboarding CTA -->
+<div class="setup-hero fade-in">
+  <div class="setup-hero-title">🚀 Set Up Your Brand in 3 Minutes</div>
+  <div class="setup-hero-sub">Add your website, logo, and company documents. We'll learn your brand voice and generate content that sounds exactly like you.</div>
+  <a href="{{ url_for('brand_setup') }}" class="btn btn-sm" style="background:#fff;color:var(--accent);border-color:#fff;margin-top:20px;font-weight:700;">
+    Start Brand Setup →
+  </a>
+</div>
+{% endif %}
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">
+      <div class="card-icon icon-accent" style="width:32px;height:32px;font-size:14px;">✍️</div>
+    </div>
+    <div class="stat-label">Text Content</div>
+    <div class="stat-value">{{ stats.get('text', 0) }}</div>
+    <div class="stat-change">posts, articles & more</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">
+      <div class="card-icon icon-purple" style="width:32px;height:32px;font-size:14px;">🖼️</div>
+    </div>
+    <div class="stat-label">Images Generated</div>
+    <div class="stat-value">{{ stats.get('image', 0) }}</div>
+    <div class="stat-change">via Google Imagen 3</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">
+      <div class="card-icon icon-green" style="width:32px;height:32px;font-size:14px;">📊</div>
+    </div>
+    <div class="stat-label">Carousels Built</div>
+    <div class="stat-value">{{ stats.get('carousel', 0) }}</div>
+    <div class="stat-change">ready-to-post slides</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">
+      <div class="card-icon icon-orange" style="width:32px;height:32px;font-size:14px;">📄</div>
+    </div>
+    <div class="stat-label">Documents</div>
+    <div class="stat-value">{{ stats.get('document', 0) }}</div>
+    <div class="stat-change">decks, docs & sheets</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">
+      <div class="card-icon icon-pink" style="width:32px;height:32px;font-size:14px;">🎬</div>
+    </div>
+    <div class="stat-label">Videos Generated</div>
+    <div class="stat-value">{{ stats.get('video', 0) }}</div>
+    <div class="stat-change">via Kling AI</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card mb-6">
+  <div class="card-header">
+    <div class="card-header-left">
+      <div class="card-icon icon-accent">⚡</div>
+      <div>
+        <div class="card-title">Quick Create</div>
+        <div class="card-subtitle">Jump straight into content generation</div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="quick-action-grid">
+      <a href="{{ url_for('text_content') }}?type=linkedin_post" class="quick-action">
+        <div class="quick-action-icon icon-accent">💼</div>
+        <div>
+          <div class="quick-action-label">LinkedIn Post</div>
+          <div class="quick-action-desc">Hook → insight → CTA</div>
+        </div>
+      </a>
+      <a href="{{ url_for('carousel_studio') }}" class="quick-action">
+        <div class="quick-action-icon icon-purple">📱</div>
+        <div>
+          <div class="quick-action-label">Carousel</div>
+          <div class="quick-action-desc">Multi-slide LinkedIn content</div>
+        </div>
+      </a>
+      <a href="{{ url_for('image_studio') }}" class="quick-action">
+        <div class="quick-action-icon icon-blue">🎨</div>
+        <div>
+          <div class="quick-action-label">AI Image</div>
+          <div class="quick-action-desc">Brand-consistent visuals</div>
+        </div>
+      </a>
+      <a href="{{ url_for('document_studio') }}" class="quick-action">
+        <div class="quick-action-icon icon-orange">📑</div>
+        <div>
+          <div class="quick-action-label">Pitch Deck</div>
+          <div class="quick-action-desc">Branded PPTX in minutes</div>
+        </div>
+      </a>
+      <a href="{{ url_for('text_content') }}?type=ad_copy" class="quick-action">
+        <div class="quick-action-icon icon-pink">📣</div>
+        <div>
+          <div class="quick-action-label">Ad Copy</div>
+          <div class="quick-action-desc">5–10 variants per brief</div>
+        </div>
+      </a>
+      <a href="{{ url_for('video_studio') }}" class="quick-action">
+        <div class="quick-action-icon icon-green">🎬</div>
+        <div>
+          <div class="quick-action-label">AI Video</div>
+          <div class="quick-action-desc">Text → publish-ready video</div>
+        </div>
+      </a>
+      <a href="{{ url_for('text_content') }}?type=email_sequence" class="quick-action">
+        <div class="quick-action-icon icon-yellow">✉️</div>
+        <div>
+          <div class="quick-action-label">Email Sequence</div>
+          <div class="quick-action-desc">Cold, nurture, re-engage</div>
+        </div>
+      </a>
+      <a href="{{ url_for('repurpose') }}" class="quick-action">
+        <div class="quick-action-icon icon-accent" style="background:#F0FDF4;color:#10B981;">♻️</div>
+        <div>
+          <div class="quick-action-label">Repurpose</div>
+          <div class="quick-action-desc">1 piece → all formats</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Content -->
+{% if recent %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-header-left">
+      <div class="card-icon icon-blue">📚</div>
+      <div>
+        <div class="card-title">Recent Content</div>
+        <div class="card-subtitle">Your latest generated assets</div>
+      </div>
+    </div>
+    <a href="{{ url_for('content_library') }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="card-body">
+    <div class="recent-grid">
+      {% for item in recent %}
+      <div class="library-card fade-in">
+        <div class="library-card-media" style="background:
+          {% if item.content_type == 'text' %}var(--accent-light)
+          {% elif item.content_type == 'image' %}var(--purple-light)
+          {% elif item.content_type == 'carousel' %}var(--green-light)
+          {% elif item.content_type == 'document' %}var(--orange-light)
+          {% elif item.content_type == 'video' %}var(--pink-light)
+          {% else %}var(--surface-2){% endif %};">
+          {% if item.thumbnail_path and item.thumbnail_path.startswith('/') %}
+            <img src="{{ item.thumbnail_path }}" alt="thumbnail" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+            <span style="font-size:32px;">
+              {% if item.content_type == 'text' %}✍️
+              {% elif item.content_type == 'image' %}🖼️
+              {% elif item.content_type == 'carousel' %}📊
+              {% elif item.content_type == 'document' %}📄
+              {% elif item.content_type == 'video' %}🎬
+              {% else %}📝{% endif %}
+            </span>
+          {% endif %}
+        </div>
+        <div class="library-card-body">
+          <div class="library-card-type">{{ item.content_type }} · {{ item.sub_type }}</div>
+          <div class="library-card-title">{{ item.title or 'Untitled' }}</div>
+          <div class="library-card-date">{{ item.created_at[:10] }}</div>
+        </div>
+        <div class="library-card-footer">
+          {% if item.file_path %}
+          <a href="{{ item.file_path }}" class="btn btn-ghost btn-icon-sm" download title="Download">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </a>
+          {% endif %}
+          <button class="btn btn-ghost btn-icon-sm library-card-fav {% if item.is_favourite %}active{% endif %}" onclick="toggleFav({{ item.id }}, this)" title="Favourite">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="{% if item.is_favourite %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+              <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if brand %}
+<!-- Brand overview strip -->
+<div class="card mt-4">
+  <div class="card-header">
+    <div class="card-header-left">
+      <div class="card-icon icon-accent">🏷️</div>
+      <div class="card-title">Brand Intelligence Active</div>
+    </div>
+    <a href="{{ url_for('brand_setup') }}" class="btn btn-ghost btn-sm">Edit Brand</a>
+  </div>
+  <div class="card-body">
+    <div class="grid-3" style="gap:16px;">
+      <div>
+        <div class="form-label">Brand Name</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-top:4px;">{{ brand.name }}</div>
+      </div>
+      <div>
+        <div class="form-label">Brand Colors</div>
+        <div class="color-swatch-grid" style="margin-top:6px;">
+          {% if brand.brand_colors %}
+            {% set colors = brand.brand_colors | from_json %}
+            {% for c in colors[:5] %}
+            <div class="color-swatch {% if loop.first %}primary{% endif %}" style="background:{{ c }}" title="{{ c }}"></div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+      <div>
+        <div class="form-label">Voice Profile</div>
+        {% if brand.voice_profile %}
+          {% set vp = brand.voice_profile | from_json %}
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5;">{{ vp.get('description', 'Not defined')[:80] }}{% if vp.get('description','') | length > 80 %}…{% endif %}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleFav(id, btn) {
+  fetch(`/api/library/${id}/favourite`, {method: 'POST'})
+    .then(r => r.json())
+    .then(d => {
+      if (d.success) {
+        btn.classList.toggle('active');
+        const svg = btn.querySelector('svg');
+        svg.setAttribute('fill', btn.classList.contains('active') ? 'currentColor' : 'none');
+      }
+    });
+}
+</script>
+{% endblock %}

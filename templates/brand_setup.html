@@ -1,0 +1,893 @@
+{% extends "base.html" %}
+{% block title %}Brand Setup{% endblock %}
+{% block breadcrumb %}Brand Setup{% endblock %}
+
+{% block content %}
+<style>
+/* ── Brand Setup Layout ──────────────────────────────────────────────── */
+.bs-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  height: calc(100vh - 148px);
+  overflow: hidden;
+}
+.bs-left {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 0;
+}
+.bs-right {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Compact page header ─────────────────────────────────────────────── */
+.bs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 14px 0;
+  flex-shrink: 0;
+}
+.bs-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bs-header-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.bs-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--green-light, #f0fdf4);
+  border: 1px solid var(--green-border, #86efac);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #047857;
+}
+.bs-brand-badge.inactive {
+  background: var(--surface-2, #f1f5f9);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+/* ── Tab bar ─────────────────────────────────────────────────────────── */
+.bs-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 2px solid var(--border);
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+.bs-tab {
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all var(--t-fast);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.bs-tab:hover { color: var(--text-primary); }
+.bs-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ── Tab panels ──────────────────────────────────────────────────────── */
+.bs-panels {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.bs-panel { display: none; padding: 18px 0; }
+.bs-panel.active { display: block; }
+
+/* ── Form layout helpers ─────────────────────────────────────────────── */
+.bs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bs-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.bs-section {
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.bs-section:last-child { border-bottom: none; margin-bottom: 0; }
+.bs-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* ── Logo drop zone ──────────────────────────────────────────────────── */
+.logo-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.logo-zone:hover { border-color: var(--accent); background: var(--accent-light); }
+
+/* ── Sliders ─────────────────────────────────────────────────────────── */
+.bs-sliders { display: flex; flex-direction: column; gap: 12px; }
+.bs-slider-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 36px;
+  align-items: center;
+  gap: 10px;
+}
+.bs-slider-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.bs-slider-val {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+/* ── Scrape bar ──────────────────────────────────────────────────────── */
+.scrape-row {
+  display: flex;
+  gap: 10px;
+}
+.scrape-row .input { flex: 1; }
+
+/* ── Doc list ────────────────────────────────────────────────────────── */
+.doc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+/* ── Brand kit (right column) ────────────────────────────────────────── */
+.bk-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+.bk-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2, #f8fafc);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bk-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.bk-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.bk-logo-row { display: flex; align-items: center; gap: 12px; }
+.bk-logo {
+  width: 44px; height: 44px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; flex-shrink: 0;
+  background: var(--surface-2, #f8fafc);
+}
+.bk-logo img { width: 100%; height: 100%; object-fit: contain; }
+.bk-name { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+.bk-url { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.bk-section-label {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.bk-colors { display: flex; gap: 6px; flex-wrap: wrap; }
+.bk-color { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); box-shadow: 0 0 0 1px var(--border); }
+.bk-voice { display: flex; flex-direction: column; gap: 6px; }
+.bk-voice-row { display: flex; align-items: center; gap: 8px; }
+.bk-voice-label { font-size: 11px; color: var(--text-muted); width: 60px; flex-shrink: 0; }
+.bk-voice-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.bk-voice-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s ease; }
+.bk-voice-num { font-size: 10px; font-weight: 700; color: var(--accent); width: 24px; text-align: right; }
+.bk-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.bk-pill {
+  padding: 3px 8px;
+  background: var(--accent-light, #ede9fe);
+  color: var(--accent);
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.bk-empty {
+  padding: 32px 16px;
+  text-align: center;
+}
+.bk-empty-icon { font-size: 28px; margin-bottom: 8px; }
+.bk-empty-text { font-size: 13px; color: var(--text-muted); }
+
+/* ── Action footer ───────────────────────────────────────────────────── */
+.bs-footer {
+  display: flex;
+  gap: 10px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Tag input ───────────────────────────────────────────────────────── */
+.tag-input-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  cursor: text;
+  min-height: 40px;
+  align-items: center;
+  transition: border-color var(--t-fast);
+}
+.tag-input-wrap:focus-within { border-color: var(--accent); }
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 10px;
+  background: var(--accent-light, #ede9fe);
+  color: var(--accent);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tag-chip button {
+  background: none; border: none; cursor: pointer;
+  color: var(--accent); font-size: 14px; line-height: 1; padding: 0;
+}
+.tag-text-input {
+  border: none; outline: none; background: transparent;
+  font-size: 13px; color: var(--text-primary);
+  min-width: 120px; flex: 1;
+}
+</style>
+
+<form id="brand-form" enctype="multipart/form-data">
+
+<!-- Compact header -->
+<div class="bs-header">
+  <div class="bs-header-left">
+    <div class="bs-header-title">🧠 Brand Intelligence</div>
+    {% if brand %}
+    <span class="bs-brand-badge">✅ {{ brand.name }} — Active</span>
+    {% else %}
+    <span class="bs-brand-badge inactive">⚪ No brand configured</span>
+    {% endif %}
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button type="button" class="btn btn-secondary" onclick="resetForm()" id="reset-btn">Reset</button>
+    <button type="button" class="btn btn-primary" onclick="saveBrand()" id="save-btn">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+      Save Brand
+    </button>
+  </div>
+</div>
+
+<!-- Main layout -->
+<div class="bs-layout">
+
+  <!-- LEFT: Tabbed form -->
+  <div class="bs-left card" style="overflow:hidden;">
+    <!-- Tab bar -->
+    <div style="padding:0 20px;border-bottom:2px solid var(--border);flex-shrink:0;">
+      <div class="bs-tabs">
+        <div class="bs-tab active" id="tab-identity" onclick="switchTab('identity')">🏢 Identity</div>
+        <div class="bs-tab" id="tab-voice" onclick="switchTab('voice')">🎙️ Voice</div>
+        <div class="bs-tab" id="tab-knowledge" onclick="switchTab('knowledge')">📚 Knowledge</div>
+      </div>
+    </div>
+
+    <!-- Panel area -->
+    <div class="bs-panels" style="padding:0 20px;">
+
+      <!-- ── IDENTITY TAB ────────────────────────── -->
+      <div class="bs-panel active" id="panel-identity">
+
+        <div class="bs-section">
+          <div class="bs-section-title">Company Info</div>
+          <div class="bs-row">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label required">Company Name</label>
+              <input type="text" name="name" class="input" id="brand-name" placeholder="Acme Corp" value="{{ brand.name if brand else '' }}" required>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Website URL</label>
+              <input type="url" name="website_url" class="input" id="brand-url" placeholder="https://acme.com" value="{{ brand.website_url if brand else '' }}">
+            </div>
+          </div>
+        </div>
+
+        <div class="bs-section">
+          <div class="bs-section-title">Logo & Colors</div>
+          <div class="bs-row">
+            <div>
+              <label class="form-label">Logo</label>
+              <div class="logo-zone" id="logo-drop-zone" onclick="document.getElementById('logo-input').click()">
+                <div id="logo-preview-area" style="min-height:48px;display:flex;align-items:center;justify-content:center;">
+                  {% if brand and brand.logo_path %}
+                    <img src="/static/uploads/logos/{{ brand.logo_path.split('/')[-1] }}" style="max-height:48px;object-fit:contain;">
+                  {% else %}
+                    <div style="text-align:center;">
+                      <div style="font-size:20px;">🖼️</div>
+                      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Click to upload</div>
+                    </div>
+                  {% endif %}
+                </div>
+                <input type="file" name="logo" id="logo-input" accept=".png,.jpg,.jpeg,.svg,.webp" style="display:none" onchange="previewLogo(this)">
+              </div>
+            </div>
+            <div>
+              <label class="form-label">Brand Colors</label>
+              <input type="text" name="brand_colors" class="input" id="brand-colors" placeholder="#4F46E5, #7C3AED" value="{{ (brand.brand_colors | from_json | join(', ')) if brand and brand.brand_colors else '' }}" style="margin-bottom:8px;">
+              <div class="bk-colors" id="color-preview"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bs-section">
+          <div class="bs-section-title">Services</div>
+          <label class="form-label">What do you offer? <span style="font-weight:400;color:var(--text-muted)">(press Enter to add)</span></label>
+          <div class="tag-input-wrap" id="services-wrap">
+            <input type="text" class="tag-text-input" id="services-text-input" placeholder="Add a service…" onkeydown="handleServiceKey(event)">
+          </div>
+          <input type="hidden" name="services" id="services-hidden" value="{{ brand.services if brand and brand.services else '[]' }}">
+        </div>
+
+        <div class="bs-section" style="margin-bottom:0;border-bottom:none;">
+          <div class="bs-section-title">Company Summary</div>
+          <textarea name="knowledge_summary" class="textarea" id="brand-summary" rows="4" placeholder="What does your company do? What makes you different? What's your story?">{{ brand.knowledge_summary if brand else '' }}</textarea>
+          <div class="form-hint" style="margin-top:6px;">This is fed into every AI generation. The richer, the better.</div>
+        </div>
+      </div>
+
+      <!-- ── VOICE TAB ──────────────────────────── -->
+      <div class="bs-panel" id="panel-voice">
+
+        <div class="bs-section">
+          <div class="bs-section-title">Voice Description</div>
+          <textarea name="voice_description" class="textarea" id="voice-desc" rows="3" placeholder="e.g. Authoritative and practical. We speak to C-suite leaders as peers. We use data to back every claim and never resort to vague buzzwords.">{% if brand and brand.voice_profile %}{{ (brand.voice_profile | from_json).get('description', '') }}{% endif %}</textarea>
+        </div>
+
+        <div class="bs-section">
+          <div class="bs-section-title">Tone Settings</div>
+          <div class="bs-sliders">
+            <div class="bs-slider-row">
+              <div class="bs-slider-label">Formal</div>
+              <input type="range" name="tone_formal" min="0" max="100" value="{{ brand.tone_formal if brand else 65 }}" id="tone-formal" oninput="updateSlider('formal',this.value)">
+              <div class="bs-slider-val" id="formal-val">{{ brand.tone_formal if brand else 65 }}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:-8px;margin-bottom:4px;">
+              <span style="font-size:10px;color:var(--text-muted)">Conversational</span>
+              <span style="font-size:10px;color:var(--text-muted)">Formal</span>
+            </div>
+            <div class="bs-slider-row">
+              <div class="bs-slider-label">Bold</div>
+              <input type="range" name="tone_bold" min="0" max="100" value="{{ brand.tone_bold if brand else 70 }}" id="tone-bold" oninput="updateSlider('bold',this.value)">
+              <div class="bs-slider-val" id="bold-val">{{ brand.tone_bold if brand else 70 }}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:-8px;margin-bottom:4px;">
+              <span style="font-size:10px;color:var(--text-muted)">Understated</span>
+              <span style="font-size:10px;color:var(--text-muted)">Bold</span>
+            </div>
+            <div class="bs-slider-row">
+              <div class="bs-slider-label">Detailed</div>
+              <input type="range" name="tone_detailed" min="0" max="100" value="{{ brand.tone_detailed if brand else 55 }}" id="tone-detailed" oninput="updateSlider('detailed',this.value)">
+              <div class="bs-slider-val" id="detailed-val">{{ brand.tone_detailed if brand else 55 }}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:-8px;">
+              <span style="font-size:10px;color:var(--text-muted)">Concise</span>
+              <span style="font-size:10px;color:var(--text-muted)">Detailed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bs-section">
+          <div class="bs-section-title">Messaging Pillars</div>
+          <input type="text" name="pillars" class="input" id="voice-pillars" placeholder="e.g. AI-first operations, C-suite empowerment, measurable ROI" value="{% if brand and brand.voice_profile %}{{ (brand.voice_profile | from_json).get('pillars', '') if (brand.voice_profile | from_json).get('pillars') is string else ((brand.voice_profile | from_json).get('pillars', []) | join(', ')) }}{% endif %}">
+          <div class="form-hint" style="margin-top:4px;">Comma-separated — these drive every piece of content</div>
+        </div>
+
+        <div class="bs-section" style="border-bottom:none;margin-bottom:0;">
+          <div class="bs-section-title">Target Audience (ICP)</div>
+          <div class="bs-row">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Roles</label>
+              <input type="text" name="icp_roles" class="input" id="icp-roles" placeholder="CFO, CMO, CTO" value="{{ (brand.icp | from_json).get('roles', []) | join(', ') if brand and brand.icp else '' }}">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Industries</label>
+              <input type="text" name="icp_industries" class="input" id="icp-industries" placeholder="SaaS, Manufacturing, BFSI" value="{{ (brand.icp | from_json).get('industries', []) | join(', ') if brand and brand.icp else '' }}">
+            </div>
+          </div>
+          <div class="bs-row" style="margin-top:10px;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Pain Points</label>
+              <input type="text" name="icp_pain_points" class="input" id="icp-pain" placeholder="e.g. slow decision-making, rising costs" value="{{ (brand.icp | from_json).get('pain_points', []) | join(', ') if brand and brand.icp else '' }}">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Their Goals</label>
+              <input type="text" name="icp_goals" class="input" id="icp-goals" placeholder="e.g. automate reporting, cut headcount" value="{{ (brand.icp | from_json).get('goals', []) | join(', ') if brand and brand.icp else '' }}">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── KNOWLEDGE TAB ───────────────────────── -->
+      <div class="bs-panel" id="panel-knowledge">
+
+        <div class="bs-section">
+          <div class="bs-section-title">🌐 Auto-Extract from Website</div>
+          <div class="scrape-row">
+            <input type="url" class="input" id="scrape-url"
+              placeholder="https://yourcompany.com"
+              value="{{ brand.website_url if brand else '' }}"
+              onpaste="handleUrlPaste(event)"
+              oninput="clearScrapeAutoTimer()">
+            <button type="button" class="btn btn-primary" id="scrape-btn" onclick="scrapeWebsite()">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <span id="scrape-btn-text">Analyze Site</span>
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
+            <div class="form-hint" style="margin:0;">Paste your URL — AI auto-extracts brand voice, services, audience, and intelligence, filling all tabs automatically.</div>
+          </div>
+          <div id="scrape-status" class="hidden" style="margin-top:10px;">
+            <div class="generating-bar"><div class="generating-bar-fill"></div></div>
+            <div class="text-muted" style="font-size:12px;text-align:center;margin-top:4px;" id="scrape-step">Crawling website...</div>
+          </div>
+        </div>
+
+        <div class="bs-section">
+          <div class="bs-section-title">📎 Company Documents</div>
+          <div class="form-hint" style="margin-bottom:12px;">Upload proposals, case studies, or decks — AI reads them and automatically fills your brand profile fields.</div>
+          <div style="border:2px dashed var(--border);border-radius:var(--r-lg);padding:24px;text-align:center;cursor:pointer;transition:all var(--t-fast);"
+            onclick="document.getElementById('doc-input').click()"
+            id="doc-drop-zone"
+            ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+            ondragleave="this.style.borderColor=''"
+            ondrop="event.preventDefault();this.style.borderColor='';uploadDocs({files:event.dataTransfer.files})">
+            <div style="font-size:22px;margin-bottom:8px;">📄</div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Drop documents here or click to browse</div>
+            <div style="font-size:11px;color:var(--text-muted);">PDF, DOCX, TXT, PPTX · AI extracts and auto-fills brand data</div>
+            <input type="file" id="doc-input" multiple accept=".pdf,.docx,.txt,.pptx,.xlsx" style="display:none" onchange="uploadDocs(this)">
+          </div>
+          <div id="doc-list" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;"></div>
+          <!-- AI fill notification -->
+          <div id="doc-fill-notice" style="display:none;margin-top:10px;padding:10px 12px;background:var(--green-light,#f0fdf4);border:1px solid var(--green-border,#86efac);border-radius:var(--r);font-size:12px;color:#047857;"></div>
+        </div>
+
+      </div><!-- /panel-knowledge -->
+
+    </div><!-- /bs-panels -->
+  </div><!-- /bs-left -->
+
+  <!-- RIGHT: Brand Kit Preview -->
+  <div class="bs-right">
+    <div class="bk-card">
+      <div class="bk-header">
+        <div class="bk-title">✨ Brand Kit</div>
+        {% if brand %}
+        <span style="font-size:11px;font-weight:700;color:#047857;">● Active</span>
+        {% endif %}
+      </div>
+      <div class="bk-body" id="brand-kit-body">
+        {% if brand %}
+          <div class="bk-logo-row">
+            <div class="bk-logo" id="bk-logo">
+              {% if brand.logo_path %}
+                <img src="/static/uploads/logos/{{ brand.logo_path.split('/')[-1] }}" alt="logo">
+              {% else %}
+                <span style="font-size:18px;font-weight:900;color:var(--accent);">{{ brand.name[0] if brand.name else 'B' }}</span>
+              {% endif %}
+            </div>
+            <div>
+              <div class="bk-name" id="bk-name">{{ brand.name }}</div>
+              <div class="bk-url" id="bk-url">{{ brand.website_url or '' }}</div>
+            </div>
+          </div>
+
+          {% if brand.brand_colors %}
+          <div>
+            <div class="bk-section-label">Colors</div>
+            <div class="bk-colors" id="bk-colors">
+              {% for c in brand.brand_colors | from_json %}
+              <div class="bk-color" style="background:{{ c }}" title="{{ c }}"></div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <div>
+            <div class="bk-section-label">Voice</div>
+            <div class="bk-voice" id="bk-voice">
+              <div class="bk-voice-row">
+                <span class="bk-voice-label">Formal</span>
+                <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-formal" style="width:{{ brand.tone_formal }}%"></div></div>
+                <span class="bk-voice-num" id="bk-formal-num">{{ brand.tone_formal }}</span>
+              </div>
+              <div class="bk-voice-row">
+                <span class="bk-voice-label">Bold</span>
+                <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-bold" style="width:{{ brand.tone_bold }}%"></div></div>
+                <span class="bk-voice-num" id="bk-bold-num">{{ brand.tone_bold }}</span>
+              </div>
+              <div class="bk-voice-row">
+                <span class="bk-voice-label">Detailed</span>
+                <div class="bk-voice-bar"><div class="bk-voice-fill" id="bk-detailed" style="width:{{ brand.tone_detailed }}%"></div></div>
+                <span class="bk-voice-num" id="bk-detailed-num">{{ brand.tone_detailed }}</span>
+              </div>
+            </div>
+          </div>
+
+          {% if brand.services %}
+          <div>
+            <div class="bk-section-label">Services</div>
+            <div class="bk-pills" id="bk-services">
+              {% for s in brand.services | from_json %}
+              <span class="bk-pill">{{ s }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if brand.icp %}
+          {% set icp = brand.icp | from_json %}
+          {% if icp.roles %}
+          <div>
+            <div class="bk-section-label">Audience</div>
+            <div class="bk-pills">
+              {% for r in icp.roles[:3] %}
+              <span class="bk-pill" style="background:var(--surface-2,#f1f5f9);color:var(--text-secondary);">{{ r }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          {% endif %}
+
+          {% if brand.voice_profile %}
+          {% set vp = brand.voice_profile | from_json %}
+          {% if vp.pillars %}
+          <div>
+            <div class="bk-section-label">Pillars</div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">
+              {% if vp.pillars is string %}{{ vp.pillars }}
+              {% else %}{{ vp.pillars | join(' · ') }}{% endif %}
+            </div>
+          </div>
+          {% endif %}
+          {% endif %}
+
+        {% else %}
+          <div class="bk-empty">
+            <div class="bk-empty-icon">🎨</div>
+            <div class="bk-empty-text">Fill in your brand details and save to activate your Brand Kit.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Completion hint -->
+    <div id="setup-tip" style="padding:14px;border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--text-muted);line-height:1.6;">
+      <strong style="color:var(--text-primary);">💡 Pro tip</strong><br>
+      Start with the <strong>Knowledge</strong> tab — paste your website URL and let AI auto-fill everything else. Then fine-tune in Identity and Voice.
+    </div>
+  </div>
+
+</div><!-- /bs-layout -->
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.bs-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.bs-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// ── Slider live update ─────────────────────────────────────────────────────
+function updateSlider(name, val) {
+  document.getElementById(name + '-val').textContent = val;
+  const fillId = 'bk-' + (name === 'detailed' ? 'detailed' : name);
+  const fill = document.getElementById(fillId);
+  const num  = document.getElementById(fillId + '-num');
+  if (fill) fill.style.width = val + '%';
+  if (num)  num.textContent  = val;
+}
+
+// ── Services tag input ─────────────────────────────────────────────────────
+let services = [];
+try {
+  const raw = document.getElementById('services-hidden').value;
+  services = JSON.parse(raw) || [];
+} catch(e) { services = []; }
+renderServiceTags();
+
+function renderServiceTags() {
+  const wrap = document.getElementById('services-wrap');
+  // Remove existing chips
+  wrap.querySelectorAll('.tag-chip').forEach(c => c.remove());
+  const inp = document.getElementById('services-text-input');
+  services.forEach((s, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${s} <button type="button" onclick="removeService(${i})">×</button>`;
+    wrap.insertBefore(chip, inp);
+  });
+  document.getElementById('services-hidden').value = JSON.stringify(services);
+}
+
+function handleServiceKey(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.replace(/,/g,'').trim();
+    if (val && !services.includes(val)) {
+      services.push(val);
+      renderServiceTags();
+    }
+    e.target.value = '';
+  }
+}
+function removeService(i) {
+  services.splice(i, 1);
+  renderServiceTags();
+}
+
+// Pre-populate from comma-separated scrape results
+function setServicesFromString(str) {
+  services = str.split(',').map(s => s.trim()).filter(Boolean);
+  renderServiceTags();
+}
+
+// ── Logo preview ───────────────────────────────────────────────────────────
+function previewLogo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('logo-preview-area').innerHTML = `<img src="${e.target.result}" style="max-height:48px;object-fit:contain;">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Color preview ──────────────────────────────────────────────────────────
+function renderColorPreview(val) {
+  const colors = val.split(',').map(c => c.trim()).filter(c => c.startsWith('#'));
+  document.getElementById('color-preview').innerHTML =
+    colors.map(c => `<div class="bk-color" style="background:${c}" title="${c}"></div>`).join('');
+  // also update brand kit
+  const bkColors = document.getElementById('bk-colors');
+  if (bkColors) bkColors.innerHTML = colors.map(c => `<div class="bk-color" style="background:${c}"></div>`).join('');
+}
+document.getElementById('brand-colors').addEventListener('input', e => renderColorPreview(e.target.value));
+renderColorPreview(document.getElementById('brand-colors').value);
+
+// Live update brand kit name/url
+document.getElementById('brand-name').addEventListener('input', e => {
+  const el = document.getElementById('bk-name');
+  if (el) el.textContent = e.target.value || 'Your Company';
+});
+document.getElementById('brand-url').addEventListener('input', e => {
+  const el = document.getElementById('bk-url');
+  if (el) el.textContent = e.target.value;
+});
+
+// ── Shared auto-fill from extracted brand data ──────────────────────────────
+function applyExtractedData(d) {
+  if (!d) return;
+  let fieldsApplied = 0;
+
+  if (d.name)    { document.getElementById('brand-name').value = d.name; fieldsApplied++; }
+  if (d.summary) { document.getElementById('brand-summary').value = d.summary; fieldsApplied++; }
+  if (d.services && d.services.length) {
+    setServicesFromString(Array.isArray(d.services) ? d.services.join(', ') : d.services);
+    fieldsApplied++;
+  }
+
+  const vp = d.voice_profile;
+  if (vp) {
+    if (vp.description) { document.getElementById('voice-desc').value = vp.description; fieldsApplied++; }
+    if (vp.pillars) {
+      const pillars = vp.pillars;
+      document.getElementById('voice-pillars').value = Array.isArray(pillars) ? pillars.join(', ') : (pillars || '');
+      fieldsApplied++;
+    }
+    if (vp.tone_formal   != null) { const el = document.getElementById('tone-formal');   if(el){ el.value = vp.tone_formal;   updateSlider('tone-formal');   } }
+    if (vp.tone_bold     != null) { const el = document.getElementById('tone-bold');     if(el){ el.value = vp.tone_bold;     updateSlider('tone-bold');     } }
+    if (vp.tone_detailed != null) { const el = document.getElementById('tone-detailed'); if(el){ el.value = vp.tone_detailed; updateSlider('tone-detailed'); } }
+  }
+
+  // ICP — accept both d.icp and d.target_audience shapes
+  const icp = d.icp || d.target_audience || {};
+  if (icp.roles       && icp.roles.length)       { document.getElementById('icp-roles').value      = (icp.roles || []).join(', ');       fieldsApplied++; }
+  if (icp.industries  && icp.industries.length)  { document.getElementById('icp-industries').value  = (icp.industries || []).join(', ');  fieldsApplied++; }
+  if (icp.pain_points && icp.pain_points.length) { document.getElementById('icp-pain').value        = (icp.pain_points || []).join(', '); fieldsApplied++; }
+  if (icp.goals       && icp.goals.length)       { document.getElementById('icp-goals').value       = (icp.goals || []).join(', ');       fieldsApplied++; }
+
+  // Sync brand kit live preview name
+  const nameVal = document.getElementById('brand-name').value;
+  const bkName = document.getElementById('bk-name');
+  if (bkName && nameVal) bkName.textContent = nameVal;
+
+  return fieldsApplied;
+}
+
+// ── URL paste → auto-trigger scrape ────────────────────────────────────────
+let _scrapeAutoTimer = null;
+function handleUrlPaste(event) {
+  clearTimeout(_scrapeAutoTimer);
+  // Extract the pasted text from clipboard data
+  const pasted = event.clipboardData ? event.clipboardData.getData('text') : '';
+  if (!pasted || !pasted.trim().startsWith('http')) return;
+  // Wait 1.5s then auto-trigger scrape
+  _scrapeAutoTimer = setTimeout(() => {
+    // The input value is updated after the paste event, so use the pasted value
+    const urlInput = document.getElementById('scrape-url');
+    if (!urlInput.value.trim()) urlInput.value = pasted.trim();
+    scrapeWebsite();
+  }, 1500);
+}
+function clearScrapeAutoTimer() {
+  clearTimeout(_scrapeAutoTimer);
+  _scrapeAutoTimer = null;
+}
+
+// ── Website scrape ─────────────────────────────────────────────────────────
+async function scrapeWebsite() {
+  const url = document.getElementById('scrape-url').value.trim();
+  if (!url) { showToast('Enter a website URL first', 'error'); return; }
+
+  // Copy URL to identity tab too
+  document.getElementById('brand-url').value = url;
+
+  const btn = document.getElementById('scrape-btn');
+  const status = document.getElementById('scrape-status');
+  const stepEl = document.getElementById('scrape-step');
+  btn.disabled = true;
+  document.getElementById('scrape-btn-text').textContent = 'Analyzing…';
+  status.classList.remove('hidden');
+
+  const steps = ['Crawling website…', 'Extracting brand data…', 'Building voice profile…', 'Building ICP…', 'Almost done…'];
+  let si = 0;
+  const intv = setInterval(() => { stepEl.textContent = steps[Math.min(si++, steps.length-1)]; }, 2400);
+
+  try {
+    const res = await apiFetch('/api/brand/scrape', {method:'POST', body: JSON.stringify({url})});
+    clearInterval(intv);
+    status.classList.add('hidden');
+    if (res.success) {
+      const filled = applyExtractedData(res.data);
+      showToast('✅ Brand extracted! Review tabs and save.', 'success');
+      switchTab('identity');
+    } else {
+      showToast(res.error || 'Scrape failed', 'error');
+    }
+  } catch(e) {
+    clearInterval(intv);
+    status.classList.add('hidden');
+    showToast('Error: ' + e.message, 'error');
+  }
+  btn.disabled = false;
+  document.getElementById('scrape-btn-text').textContent = 'Analyze Site';
+}
+
+// ── Save brand ─────────────────────────────────────────────────────────────
+async function saveBrand() {
+  const btn = document.getElementById('save-btn');
+  const name = document.getElementById('brand-name').value.trim();
+  if (!name) { switchTab('identity'); showToast('Company name is required', 'error'); return; }
+
+  btn.disabled = true; btn.textContent = 'Saving…';
+
+  const formData = new FormData(document.getElementById('brand-form'));
+  // Overrides from dynamic elements
+  formData.set('name',              document.getElementById('brand-name').value);
+  formData.set('website_url',       document.getElementById('brand-url').value);
+  formData.set('knowledge_summary', document.getElementById('brand-summary').value);
+  formData.set('services',          document.getElementById('services-hidden').value);
+  formData.set('brand_colors',      document.getElementById('brand-colors').value);
+  formData.set('voice_description', document.getElementById('voice-desc').value);
+  formData.set('pillars',           document.getElementById('voice-pillars').value);
+  formData.set('tone_formal',       document.getElementById('tone-formal').value);
+  formData.set('tone_bold',         document.getElementById('tone-bold').value);
+  formData.set('tone_detailed',     document.getElementById('tone-detailed').value);
+  formData.set('icp_roles',         document.getElementById('icp-roles').value);
+  formData.set('icp_industries',    document.getElementById('icp-industries').value);
+  formData.set('icp_pain_points',   document.getElementById('icp-pain').value);
+  formData.set('icp_goals',         document.getElementById('icp-goals').value);
+
+  try {
+    const res = await fetch('/api/brand/save', {method:'POST', body: formData});
+    const data = await res.json();
+    if (data.success) {
+      showToast('✅ Brand saved!', 'success');
+      setTimeout(() => location.reload(), 1000);
+    } else {
+      showToast(data.error || 'Failed to save', 'error');
+    }
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+
+  btn.disabled = false; btn.textContent = 'Save Brand';
+}
+
+function resetForm() {
+  if (!confirm('Reset all fields? Unsaved changes will be lost.')) return;
+  location.reload();
+}
+
+// ── Document upload ────────────────────────────────────────────────────────
+async function uploadDocs(input) {
+  const files = Array.from(input.files);
+  const list  = document.getElementById('doc-list');
+  const notice = document.getElementById('doc-fill-notice');
+
+  for (const file of files) {
+    const item = document.createElement('div');
+    item.className = 'doc-item';
+    item.innerHTML = `<span>📄</span><span style="flex:1;font-weight:600;">${file.name}</span><span class="badge badge-yellow">Uploading…</span>`;
+    list.appendChild(item);
+
+    const fd = new FormData();
+    fd.append('document', file);
+    try {
+      const res  = await fetch('/api/brand/upload-doc', {method:'POST', body: fd});
+      const data = await res.json();
+      const badge = item.querySelector('.badge');
+      if (data.success) {
+        badge.className = 'badge badge-green'; badge.textContent = 'Indexed ✓';
+
+        // Auto-fill form from AI-extracted brand intelligence
+        if (data.ai_data && Object.keys(data.ai_data).length > 0) {
+          const filled = applyExtractedData(data.ai_data);
+          if (filled > 0 && notice) {
+            notice.style.display = 'block';
+            notice.textContent = `✅ AI extracted brand info from "${file.name}" — ${filled} fields filled. Switch to Identity & Voice tabs to review.`;
+          }
+          showToast(`✅ ${file.name} indexed + fields auto-filled`, 'success');
+          // Switch to Identity tab so user can see the filled data
+          switchTab('identity');
+        } else {
+          showToast(`${file.name} indexed`, 'success');
+        }
+      } else {
+        badge.className = 'badge badge-red'; badge.textContent = 'Failed';
+        showToast(data.error || `Failed to upload ${file.name}`, 'error');
+      }
+    } catch(e) {
+      item.querySelector('.badge').textContent = 'Error';
+      showToast('Upload error: ' + e.message, 'error');
+    }
+  }
+}
+</script>
+{% endblock %}

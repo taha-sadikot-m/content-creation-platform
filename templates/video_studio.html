@@ -1,0 +1,655 @@
+{% extends "base.html" %}
+{% block title %}Video Studio{% endblock %}
+{% block breadcrumb %}Video Studio{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div style="font-size:18px;font-weight:800;color:var(--text-primary);">🎬 Video Studio</div>
+    {% if brand %}
+    <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--accent-light,#ede9fe);border:1px solid var(--accent);border-radius:99px;font-size:11px;font-weight:700;color:var(--accent);">🧠 {{ brand.name }}</span>
+    {% else %}
+    <a href="/brand-setup" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:99px;font-size:11px;font-weight:700;color:var(--text-muted);text-decoration:none;">⚪ Set up brand →</a>
+    {% endif %}
+  </div>
+  <div style="font-size:12px;color:var(--text-muted);">Script → Voiceover → AI Images → Cinematic Video</div>
+</div>
+
+<!-- Step Indicator -->
+<div class="step-indicator">
+  <div class="step active" id="step-ind-1"><div class="step-num">1</div><div class="step-label">Script</div></div>
+  <div class="step-line"></div>
+  <div class="step" id="step-ind-2"><div class="step-num">2</div><div class="step-label">Voice</div></div>
+  <div class="step-line"></div>
+  <div class="step" id="step-ind-3"><div class="step-num">3</div><div class="step-label">Compose Video</div></div>
+</div>
+
+<!-- Step 1: Script -->
+<div id="step-1" class="fade-in">
+  <div class="grid-aside">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-icon icon-pink">🎬</div>
+            <div class="card-title">Video Brief</div>
+          </div>
+        </div>
+        <div class="card-body form-stack">
+          <div class="form-group">
+            <label class="form-label">Video Type</label>
+            <div class="format-pill-group" id="video-type-pills">
+              <button class="format-pill active" data-val="explainer" onclick="selectPill(this,'vtype')">Explainer</button>
+              <button class="format-pill" data-val="thought_leadership" onclick="selectPill(this,'vtype')">Thought Leadership</button>
+              <button class="format-pill" data-val="product_demo" onclick="selectPill(this,'vtype')">Product Demo</button>
+              <button class="format-pill" data-val="testimonial" onclick="selectPill(this,'vtype')">Testimonial Script</button>
+              <button class="format-pill" data-val="social_ad" onclick="selectPill(this,'vtype')">Social Ad (15–30s)</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required">Topic / Key Message</label>
+            <textarea class="textarea" id="video-topic" rows="3" placeholder="e.g. How SuiteAI's AI implementation service helped a Fortune 500 CFO cut reporting time by 60%"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Target Platform</label>
+              <select class="input" id="video-platform">
+                <option value="linkedin">LinkedIn (2–3 min)</option>
+                <option value="instagram_reel">Instagram Reel (30–60s)</option>
+                <option value="youtube_short">YouTube Shorts (60s)</option>
+                <option value="twitter">Twitter/X (30–45s)</option>
+                <option value="presentation">Presentation Embed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Audience</label>
+              <input type="text" class="input" id="video-audience" placeholder="e.g. CFOs, CXOs">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Key Stats / Points to Include</label>
+            <textarea class="textarea" id="video-stats" rows="2" placeholder="e.g. 60% reduction in reporting time, deployed in 6 weeks, zero disruption to operations"></textarea>
+          </div>
+
+          <button class="btn btn-primary w-full" id="gen-script-btn" onclick="generateScript()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/></svg>
+            Generate Script
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-icon icon-orange">📜</div>
+            <div>
+              <div class="card-title">Script Preview</div>
+              <div class="card-subtitle" id="script-subtitle">Your script will appear here</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="next-voice-btn" onclick="goToStep(2)" style="display:none">Next: Voice →</button>
+        </div>
+        <div class="card-body" id="script-area">
+          <div class="empty-state">
+            <div class="empty-state-icon">📜</div>
+            <div class="empty-state-title">No script yet</div>
+            <div class="empty-state-desc">Fill the brief and generate your script.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 2: Voice -->
+<div id="step-2" class="hidden">
+  <div class="grid-aside">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-icon icon-blue">🎙️</div>
+            <div class="card-title">Voiceover — Deepgram Aura</div>
+          </div>
+        </div>
+        <div class="card-body form-stack">
+          <div class="form-group">
+            <label class="form-label">Select Voice</label>
+            <div id="voice-list" class="voice-list">
+              <!-- Populated by JS -->
+              <div class="skeleton" style="height:64px;border-radius:var(--r);"></div>
+              <div class="skeleton" style="height:64px;border-radius:var(--r);"></div>
+              <div class="skeleton" style="height:64px;border-radius:var(--r);"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Speaking Speed</label>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="form-hint">Slow</span>
+              <input type="range" id="voice-speed" min="0.7" max="1.3" step="0.05" value="1.0">
+              <span class="form-hint">Fast</span>
+              <span class="badge badge-accent" id="speed-val">1.0×</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Script to Narrate</label>
+            <textarea class="textarea" id="tts-script" rows="8" placeholder="Your script will be pasted here from Step 1..."></textarea>
+            <div class="form-hint" style="display:flex;justify-content:space-between;">
+              <span>Edit as needed before generating audio</span>
+              <span id="char-count">0 / 5000 chars</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-full" id="gen-voice-btn" onclick="generateVoice()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19 11,5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            Generate Voiceover
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon icon-green">🔊</div>
+          <div class="card-title">Audio Preview</div>
+        </div>
+        <div class="card-body" id="audio-area">
+          <div class="empty-state" style="padding:24px 0;">
+            <div class="empty-state-icon">🔇</div>
+            <div class="empty-state-title">No audio yet</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="goToStep(1)">← Back to Script</button>
+        <button class="btn btn-secondary btn-sm" id="next-video-btn" onclick="goToStep(3)" style="display:none">Next: Compose Video →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 3: Compose Video (Images + Ken Burns + Audio) -->
+<div id="step-3" class="hidden">
+  <div class="grid-aside">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-icon icon-pink">🎞️</div>
+            <div>
+              <div class="card-title">Cinematic Video Composer</div>
+              <div class="card-subtitle">Free · FLUX images + Ken Burns motion + your voiceover</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body form-stack">
+
+          <div class="form-group">
+            <label class="form-label">Visual Style</label>
+            <div class="format-pill-group" id="compose-style-pills">
+              <button class="format-pill active" data-val="cinematic" onclick="selectPill(this,'cstyle')">🎬 Cinematic</button>
+              <button class="format-pill" data-val="corporate" onclick="selectPill(this,'cstyle')">🏢 Corporate</button>
+              <button class="format-pill" data-val="documentary" onclick="selectPill(this,'cstyle')">📷 Documentary</button>
+              <button class="format-pill" data-val="animated" onclick="selectPill(this,'cstyle')">✨ Illustrated</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Number of Scenes</label>
+            <div class="format-pill-group" id="scene-count-pills">
+              <button class="format-pill" data-val="4" onclick="selectPill(this,'scenecount')">4 scenes</button>
+              <button class="format-pill active" data-val="6" onclick="selectPill(this,'scenecount')">6 scenes</button>
+              <button class="format-pill" data-val="8" onclick="selectPill(this,'scenecount')">8 scenes</button>
+              <button class="format-pill" data-val="10" onclick="selectPill(this,'scenecount')">10 scenes</button>
+            </div>
+            <div class="form-hint">AI splits your script into this many visual scenes, each gets its own FLUX-generated image</div>
+          </div>
+
+          <!-- How it works -->
+          <div style="padding:14px;background:var(--surface-2);border-radius:var(--r);font-size:12px;line-height:1.8;border:1px solid var(--border);">
+            <div style="font-weight:700;margin-bottom:6px;color:var(--text-primary);">🆓 100% Free Pipeline</div>
+            <div style="color:var(--text-secondary);">
+              <span style="color:var(--accent);font-weight:600;">①</span> Gemini splits your script into scene descriptions<br>
+              <span style="color:var(--accent);font-weight:600;">②</span> FLUX.1-schnell (HF free tier) generates one image per scene<br>
+              <span style="color:var(--accent);font-weight:600;">③</span> Ken Burns pan+zoom effect applied to each image<br>
+              <span style="color:var(--accent);font-weight:600;">④</span> Your voiceover audio layered on top<br>
+              <span style="color:var(--accent);font-weight:600;">⑤</span> Final 1280×720 MP4 exported
+            </div>
+          </div>
+
+          <div id="compose-voiceover-notice" style="display:none;padding:10px 12px;background:#fef3c7;border-radius:var(--r);border-left:3px solid #f59e0b;font-size:12px;color:#92400e;">
+            ⚠️ No voiceover detected. Video will be generated without audio — go back to Step 2 to add one.
+          </div>
+
+          <button class="btn btn-primary w-full" id="compose-btn" onclick="composeVideo()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            Compose Cinematic Video
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <div class="card-icon icon-pink">🎬</div>
+            <div>
+              <div class="card-title">Video Output</div>
+              <div class="card-subtitle" id="compose-output-subtitle">Composed video will appear here</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body" id="compose-output-area">
+          <div class="empty-state">
+            <div class="empty-state-icon">🎬</div>
+            <div class="empty-state-title">Waiting to compose</div>
+            <div class="empty-state-desc">Typically takes 2–5 minutes for 6 scenes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene strip (shows generated images as they come in) -->
+      <div class="card" id="scene-strip-card" style="display:none;">
+        <div class="card-header">
+          <div class="card-icon icon-orange">🖼️</div>
+          <div class="card-title">Scene Images</div>
+        </div>
+        <div class="card-body">
+          <div id="scene-strip" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="goToStep(2)">← Back to Voice</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStep = 1;
+let videoType = 'explainer';
+let videoStyle = 'cinematic';
+let videoDuration = '5';
+let videoModel = 'wan-fast';
+let videoResolution = '480p';
+let composeStyle = 'cinematic';
+let composeSceneCount = 6;
+let scriptText = '';
+let selectedVoice = 'aura-asteria-en';
+let currentAudioPath = null;   // web path of generated voiceover
+let composeJobId = null;
+let composePollTimer = null;
+
+document.getElementById('voice-speed').addEventListener('input', function() {
+  document.getElementById('speed-val').textContent = parseFloat(this.value).toFixed(2) + '×';
+});
+document.getElementById('tts-script').addEventListener('input', function() {
+  document.getElementById('char-count').textContent = `${this.value.length} / 5000 chars`;
+});
+
+function selectPill(el, group) {
+  el.closest('.format-pill-group').querySelectorAll('.format-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  if (group === 'vtype') videoType = el.dataset.val;
+  if (group === 'vstyle') videoStyle = el.dataset.val;
+  if (group === 'vdur') videoDuration = el.dataset.val;
+  if (group === 'vmodel') videoModel = el.dataset.val;
+  if (group === 'vres') videoResolution = el.dataset.val;
+  if (group === 'cstyle') composeStyle = el.dataset.val;
+  if (group === 'scenecount') composeSceneCount = parseInt(el.dataset.val);
+}
+
+function goToStep(n) {
+  document.getElementById(`step-${currentStep}`).classList.add('hidden');
+  document.getElementById(`step-${n}`).classList.remove('hidden');
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.toggle('active', i + 1 === n);
+    s.classList.toggle('completed', i + 1 < n);
+  });
+  currentStep = n;
+  if (n === 2) loadVoices();
+  if (n === 3) {
+    // Show warning if no voiceover yet
+    document.getElementById('compose-voiceover-notice').style.display = currentAudioPath ? 'none' : '';
+  }
+}
+
+async function loadVoices() {
+  try {
+    const res = await apiFetch('/api/video/voices');
+    if (res.success) renderVoices(res.voices);
+  } catch(e) {}
+}
+
+function renderVoices(voices) {
+  const list = document.getElementById('voice-list');
+  list.innerHTML = voices.map(v => `
+    <div class="voice-card ${v.id === selectedVoice ? 'active' : ''}" onclick="selectVoice(this, '${v.id}')">
+      <div class="voice-card-avatar">${v.gender === 'male' ? '👨' : '👩'}</div>
+      <div>
+        <div class="voice-card-name">${v.name}</div>
+        <div class="voice-card-desc">${v.style} • English</div>
+      </div>
+      <button class="btn btn-ghost btn-icon-sm voice-preview-btn" onclick="previewVoice(event, '${v.id}', '${v.name}')" title="Preview">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21 5,3"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+function selectVoice(el, id) {
+  document.querySelectorAll('.voice-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedVoice = id;
+}
+
+async function previewVoice(e, voiceId, name) {
+  e.stopPropagation();
+  showToast(`Generating ${name} preview...`, 'info');
+  try {
+    const res = await apiFetch('/api/video/generate-voiceover', {
+      method: 'POST',
+      body: JSON.stringify({text: `Hello, I'm ${name}. I'm here to help you create powerful content.`, voice: voiceId, speed: 1.0})
+    });
+    if (res.success) {
+      const audio = new Audio(res.web_path);
+      audio.play();
+    }
+  } catch(e) {}
+}
+
+async function generateScript() {
+  const topic = document.getElementById('video-topic').value.trim();
+  if (!topic) { showToast('Enter a topic', 'error'); return; }
+
+  const btn = document.getElementById('gen-script-btn');
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner"></div> Writing script...`;
+
+  const scriptArea = document.getElementById('script-area');
+  scriptArea.innerHTML = `<div class="skeleton" style="height:200px;border-radius:var(--r);"></div>`;
+
+  try {
+    const res = await apiFetch('/api/video/generate-script', {
+      method: 'POST',
+      body: JSON.stringify({
+        topic,
+        video_type: videoType,
+        platform: document.getElementById('video-platform').value,
+        audience: document.getElementById('video-audience').value,
+        stats: document.getElementById('video-stats').value
+      })
+    });
+
+    if (res.success) {
+      // res.script is always a plain string now
+      scriptText = typeof res.script === 'string' ? res.script : (res.script?.full_script || JSON.stringify(res.script));
+      const sd = res.script_data || {};
+      const wc = res.word_count || scriptText.split(/\s+/).filter(Boolean).length;
+      const mins = Math.max(1, Math.ceil(wc / 130));
+
+      // Rich structured display
+      const keyPointsHTML = Array.isArray(sd.key_points) && sd.key_points.length
+        ? `<div style="margin-top:14px;">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:6px;">Key Points</div>
+            ${sd.key_points.map(p => `<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:5px;font-size:12px;"><span style="color:var(--accent);font-weight:700;flex-shrink:0;">•</span><span>${p}</span></div>`).join('')}
+          </div>` : '';
+
+      const brollHTML = Array.isArray(sd.b_roll_suggestions) && sd.b_roll_suggestions.length
+        ? `<div style="margin-top:14px;">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:6px;">📽️ B-Roll Suggestions</div>
+            ${sd.b_roll_suggestions.map(b => `<div style="font-size:11px;color:var(--text-secondary);margin-bottom:3px;">→ ${b}</div>`).join('')}
+          </div>` : '';
+
+      const ctaHTML = sd.cta
+        ? `<div style="margin-top:14px;padding:10px 12px;background:var(--accent-light,#ede9fe);border-radius:var(--r);border-left:3px solid var(--accent);">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:4px;">CTA</div>
+            <div style="font-size:12px;color:var(--text-primary);">${sd.cta}</div>
+          </div>` : '';
+
+      scriptArea.innerHTML = `
+        ${sd.hook ? `<div style="padding:10px 12px;background:var(--surface-2);border-radius:var(--r);margin-bottom:12px;border-left:3px solid var(--accent);">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:4px;">🎣 Hook (first 5 sec)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary);">${sd.hook}</div>
+        </div>` : ''}
+        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:8px;">📜 Full Script</div>
+        <div style="white-space:pre-wrap;line-height:1.85;font-size:13px;color:var(--text-secondary);max-height:300px;overflow-y:auto;padding-right:4px;">${escapeHtml(scriptText)}</div>
+        ${keyPointsHTML}
+        ${brollHTML}
+        ${ctaHTML}
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(scriptText).then(()=>showToast('Copied!','success'))">📋 Copy Script</button>
+          <span class="badge badge-accent">${mins} min</span>
+          <span class="badge badge-secondary">${wc} words</span>
+        </div>`;
+
+      document.getElementById('script-subtitle').textContent = `Script ready · ${wc} words · ~${mins} min`;
+      document.getElementById('next-voice-btn').style.display = '';
+
+      // Pre-fill TTS textarea with the plain script string
+      document.getElementById('tts-script').value = scriptText;
+      document.getElementById('char-count').textContent = `${scriptText.length} / 5000 chars`;
+
+      // Auto-fill video prompt (element may not exist in all UI layouts)
+      const promptEl = document.getElementById('video-prompt');
+      if (promptEl && res.video_prompt) promptEl.value = res.video_prompt;
+
+      showToast('Script ready!', 'success');
+    } else {
+      scriptArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Failed</div><div class="empty-state-desc">${res.error || 'Unknown error'}</div></div>`;
+    }
+  } catch(e) {
+    scriptArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/></svg> Generate Script`;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function generateVoice() {
+  const text = document.getElementById('tts-script').value.trim();
+  if (!text) { showToast('Add script text', 'error'); return; }
+
+  const btn = document.getElementById('gen-voice-btn');
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner"></div> Generating voiceover...`;
+
+  try {
+    const res = await apiFetch('/api/video/generate-voiceover', {
+      method: 'POST',
+      body: JSON.stringify({
+        text,
+        voice: selectedVoice,
+        speed: parseFloat(document.getElementById('voice-speed').value)
+      })
+    });
+
+    if (res.success) {
+      currentAudioPath = res.web_path;   // store for compose step
+      document.getElementById('audio-area').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <audio controls style="width:100%;border-radius:var(--r);" src="${res.web_path}"></audio>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-green">✓ Audio Ready</span>
+            <span class="badge badge-secondary">${res.duration ? res.duration + 's' : ''}</span>
+            <a href="${res.web_path}" download class="btn btn-ghost btn-sm">Download MP3</a>
+          </div>
+        </div>`;
+      document.getElementById('next-video-btn').style.display = '';
+      showToast('Voiceover generated!', 'success');
+    } else {
+      showToast(res.error || 'Failed', 'error');
+    }
+  } catch(e) { showToast(e.message, 'error'); }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19 11,5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Generate Voiceover`;
+}
+
+async function autoPrompt() {
+  if (!scriptText) { showToast('Generate a script first', 'error'); return; }
+  showToast('Building visual prompt from script...', 'info');
+  // scriptText is always a plain string — send as-is
+  const scriptForPrompt = typeof scriptText === 'string' ? scriptText : JSON.stringify(scriptText);
+  try {
+    const res = await apiFetch('/api/video/auto-prompt', {method:'POST', body: JSON.stringify({script: scriptForPrompt, style: videoStyle})});
+    if (res.success) {
+      const promptEl = document.getElementById('video-prompt');
+      if (promptEl) promptEl.value = res.prompt;
+      showToast('Visual prompt generated!', 'success');
+    }
+  } catch(e) {}
+}
+
+// ── Video Compose Pipeline ─────────────────────────────────────────────────────
+
+async function composeVideo() {
+  if (!scriptText) { showToast('Generate a script first (Step 1)', 'error'); return; }
+
+  const btn = document.getElementById('compose-btn');
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner"></div> Starting pipeline...`;
+
+  const output = document.getElementById('compose-output-area');
+  output.innerHTML = `
+    <div style="text-align:center;padding:40px 16px;">
+      <div style="font-size:40px;margin-bottom:16px;">🎬</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;" id="compose-stage-title">Initializing...</div>
+      <div class="generating-bar" style="max-width:320px;margin:14px auto;"><div class="generating-bar-fill"></div></div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;" id="compose-stage-detail">
+        ${composeSceneCount} scenes · ${composeStyle} style${currentAudioPath ? ' · with voiceover' : ' · no audio'}
+      </div>
+      <div id="compose-progress-log" style="margin-top:16px;text-align:left;max-height:120px;overflow-y:auto;font-size:11px;color:var(--text-muted);font-family:monospace;background:var(--surface-2);border-radius:var(--r);padding:8px 10px;"></div>
+    </div>`;
+
+  // Show scene strip placeholder
+  document.getElementById('scene-strip-card').style.display = '';
+  const strip = document.getElementById('scene-strip');
+  strip.innerHTML = Array.from({length: composeSceneCount}, (_, i) =>
+    `<div class="skeleton" style="width:120px;height:68px;border-radius:var(--r);flex-shrink:0;" id="scene-thumb-${i}"></div>`
+  ).join('');
+
+  try {
+    // Start job
+    const res = await apiFetch('/api/video/compose', {
+      method: 'POST',
+      body: JSON.stringify({
+        script: scriptText,
+        audio_path: currentAudioPath,
+        style: composeStyle,
+        scene_count: composeSceneCount,
+      })
+    });
+
+    if (!res.success) {
+      throw new Error(res.error || 'Failed to start compose job');
+    }
+
+    composeJobId = res.job_id;
+    _pollComposeJob();
+
+  } catch(e) {
+    _composeError(e.message);
+  }
+}
+
+function _pollComposeJob() {
+  composePollTimer = setInterval(async () => {
+    try {
+      const status = await apiFetch(`/api/video/compose/status/${composeJobId}`);
+      _updateComposeProgress(status);
+      if (status.status === 'completed' || status.status === 'failed') {
+        clearInterval(composePollTimer);
+        composePollTimer = null;
+      }
+    } catch(e) {
+      // Network blip — keep polling
+    }
+  }, 2500);
+}
+
+function _logProgress(msg) {
+  const log = document.getElementById('compose-progress-log');
+  if (!log) return;
+  const ts = new Date().toLocaleTimeString();
+  log.innerHTML += `<div>[${ts}] ${escapeHtml(msg)}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function _updateComposeProgress(status) {
+  const titleEl = document.getElementById('compose-stage-title');
+  if (titleEl && status.progress) {
+    titleEl.textContent = status.progress;
+    _logProgress(status.progress);
+  }
+
+  // Update button
+  const btn = document.getElementById('compose-btn');
+  if (btn && status.status === 'running') {
+    btn.innerHTML = `<div class="spinner"></div> ${escapeHtml(status.progress || 'Processing...')}`;
+  }
+
+  if (status.status === 'completed' && status.result) {
+    _composeSuccess(status.result);
+    // Re-enable button
+    if (btn) { btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Recompose`; }
+  } else if (status.status === 'failed') {
+    _composeError(status.error || 'Unknown error');
+    if (btn) { btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Retry`; }
+  }
+}
+
+function _composeSuccess(result) {
+  const dur = result.duration ? `${Math.round(result.duration)}s` : '';
+  const output = document.getElementById('compose-output-area');
+  output.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <video controls style="width:100%;border-radius:var(--r-lg);box-shadow:var(--shadow-lg);" src="${result.web_path}">
+        Your browser does not support video.
+      </video>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="badge badge-green">✓ Video Ready</span>
+        <span class="badge badge-accent">FLUX + Ken Burns</span>
+        ${dur ? `<span class="badge badge-secondary">${dur}</span>` : ''}
+        <span class="badge badge-secondary">${result.scene_count} scenes · 1280×720</span>
+        <a href="${result.web_path}" download="suitecontent_video.mp4" class="btn btn-secondary btn-sm" style="margin-left:auto;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download MP4
+        </a>
+      </div>
+    </div>`;
+  document.getElementById('compose-output-subtitle').textContent = '✓ Video composed successfully';
+  showToast('Cinematic video composed!', 'success');
+}
+
+function _composeError(msg) {
+  const output = document.getElementById('compose-output-area');
+  output.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-state-icon">❌</div>
+      <div class="empty-state-title">Composition Failed</div>
+      <div class="empty-state-desc" style="max-width:300px;">${escapeHtml(msg)}</div>
+    </div>`;
+  showToast('Video composition failed', 'error');
+  const btn = document.getElementById('compose-btn');
+  if (btn) { btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Compose Cinematic Video`; }
+}
+</script>
+{% endblock %}

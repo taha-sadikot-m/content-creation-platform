@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Content Library{% endblock %}
+{% block breadcrumb %}Content Library{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-top">
+    <div>
+      <div class="page-title">Content Library</div>
+      <div class="page-subtitle">All your generated content in one place. Filter, search, download, and repurpose.</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost btn-sm" id="select-btn" onclick="toggleSelectMode()">Select</button>
+      <a href="{{ url_for('text_content') }}" class="btn btn-primary btn-sm">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Content
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:24px;">
+  {% for key, icon, label in [('text','✍️','Text'), ('image','🖼️','Images'), ('carousel','📊','Carousels'), ('document','📄','Docs'), ('video','🎬','Videos')] %}
+  <div class="stat-card" style="padding:14px 16px;cursor:pointer;" onclick="filterByType('{{ key }}')" id="stat-{{ key }}">
+    <div class="stat-icon"><div class="card-icon icon-accent" style="width:26px;height:26px;font-size:12px;">{{ icon }}</div></div>
+    <div class="stat-value" style="font-size:20px;">{{ stats.get(key, 0) }}</div>
+    <div class="stat-label">{{ label }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+      <div class="input-group" style="flex:1;min-width:200px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:12px;color:var(--text-muted);z-index:1;pointer-events:none;">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" class="input" id="search-input" placeholder="Search content..." style="padding-left:36px;" oninput="filterLibrary()">
+      </div>
+
+      <div class="format-pill-group" id="type-filter">
+        <button class="format-pill active" data-val="" onclick="selectPill(this,'typefilter');filterLibrary()">All</button>
+        <button class="format-pill" data-val="text" onclick="selectPill(this,'typefilter');filterLibrary()">✍️ Text</button>
+        <button class="format-pill" data-val="image" onclick="selectPill(this,'typefilter');filterLibrary()">🖼️ Images</button>
+        <button class="format-pill" data-val="carousel" onclick="selectPill(this,'typefilter');filterLibrary()">📊 Carousels</button>
+        <button class="format-pill" data-val="document" onclick="selectPill(this,'typefilter');filterLibrary()">📄 Docs</button>
+        <button class="format-pill" data-val="video" onclick="selectPill(this,'typefilter');filterLibrary()">🎬 Videos</button>
+        <button class="format-pill" data-val="favourite" onclick="selectPill(this,'typefilter');filterLibrary()">⭐ Saved</button>
+      </div>
+
+      <select class="input" id="sort-select" style="width:auto;" onchange="filterLibrary()">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="type">By Type</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Actions (shown in select mode) -->
+<div id="bulk-bar" class="hidden" style="margin-bottom:16px;padding:12px 16px;background:var(--accent-light);border-radius:var(--r);display:flex;align-items:center;gap:12px;">
+  <span id="selection-count" class="badge badge-accent">0 selected</span>
+  <button class="btn btn-danger btn-sm" onclick="deleteSelected()">Delete Selected</button>
+  <button class="btn btn-ghost btn-sm" onclick="toggleSelectMode()">Cancel</button>
+</div>
+
+<!-- Library Grid -->
+<div id="library-grid">
+  <div class="library-grid" id="library-cards">
+    {% if items %}
+      {% for item in items %}
+      <div class="library-card fade-in" data-type="{{ item.content_type }}" data-id="{{ item.id }}" data-fav="{{ item.is_favourite }}" data-title="{{ (item.title or '').lower() }}">
+        <div class="library-card-select hidden">
+          <input type="checkbox" onchange="updateSelection()" class="item-checkbox" data-id="{{ item.id }}">
+        </div>
+        <div class="library-card-media" style="background:
+          {% if item.content_type == 'text' %}var(--accent-light)
+          {% elif item.content_type == 'image' %}var(--purple-light)
+          {% elif item.content_type == 'carousel' %}var(--green-light)
+          {% elif item.content_type == 'document' %}var(--orange-light)
+          {% elif item.content_type == 'video' %}var(--pink-light)
+          {% else %}var(--surface-2){% endif %};">
+          {% if item.thumbnail_path %}
+            <img src="{{ item.thumbnail_path }}" alt="" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+            <span style="font-size:36px;">
+              {% if item.content_type == 'text' %}✍️
+              {% elif item.content_type == 'image' %}🖼️
+              {% elif item.content_type == 'carousel' %}📊
+              {% elif item.content_type == 'document' %}📄
+              {% elif item.content_type == 'video' %}🎬
+              {% else %}📝{% endif %}
+            </span>
+          {% endif %}
+        </div>
+        <div class="library-card-body">
+          <div class="library-card-type">
+            <span class="badge badge-secondary" style="font-size:10px;">{{ item.content_type }}</span>
+            {% if item.sub_type %}<span class="badge badge-secondary" style="font-size:10px;">{{ item.sub_type }}</span>{% endif %}
+          </div>
+          <div class="library-card-title">{{ item.title or 'Untitled' }}</div>
+          <div class="library-card-date">{{ item.created_at[:10] }}</div>
+        </div>
+        <div class="library-card-footer">
+          {% if item.file_path %}
+          <a href="{{ item.file_path }}" class="btn btn-ghost btn-icon-sm" download title="Download">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </a>
+          {% endif %}
+          <button class="btn btn-ghost btn-icon-sm" onclick="repurposeItem({{ item.id }})" title="Repurpose">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-icon-sm library-card-fav {{ 'active' if item.is_favourite else '' }}" onclick="toggleFav({{ item.id }}, this)" title="{{ 'Unfavourite' if item.is_favourite else 'Favourite' }}">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="{{ 'currentColor' if item.is_favourite else 'none' }}" stroke="currentColor" stroke-width="2">
+              <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+            </svg>
+          </button>
+          <button class="btn btn-ghost btn-icon-sm" style="color:var(--danger);" onclick="deleteItem({{ item.id }}, this)" title="Delete">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state" style="grid-column:1/-1;padding:60px 0;">
+        <div class="empty-state-icon">📚</div>
+        <div class="empty-state-title">Library is empty</div>
+        <div class="empty-state-desc">Start generating content to see it here.</div>
+        <a href="{{ url_for('text_content') }}" class="btn btn-primary" style="margin-top:16px;">Create First Content →</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- No results message (hidden by default) -->
+<div id="no-results" class="hidden" style="text-align:center;padding:60px 0;">
+  <div style="font-size:36px;margin-bottom:12px;">🔍</div>
+  <div style="font-size:16px;font-weight:700;margin-bottom:8px;">No results found</div>
+  <div style="font-size:13px;color:var(--text-muted);">Try a different search term or filter</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectMode = false;
+let activeTypeFilter = '';
+let selectedIds = new Set();
+
+function selectPill(el, group) {
+  el.closest('.format-pill-group').querySelectorAll('.format-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  if (group === 'typefilter') activeTypeFilter = el.dataset.val;
+}
+
+function filterByType(type) {
+  const pill = document.querySelector(`.format-pill[data-val="${type}"]`);
+  if (pill) { selectPill(pill, 'typefilter'); filterLibrary(); }
+}
+
+function filterLibrary() {
+  const query = document.getElementById('search-input').value.toLowerCase();
+  const type = activeTypeFilter;
+  const sort = document.getElementById('sort-select').value;
+  const cards = Array.from(document.querySelectorAll('.library-card[data-id]'));
+
+  let visible = 0;
+  cards.forEach(card => {
+    const matchType = !type || (type === 'favourite' ? card.dataset.fav === '1' : card.dataset.type === type);
+    const matchSearch = !query || card.dataset.title.includes(query);
+    const show = matchType && matchSearch;
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+
+  document.getElementById('no-results').classList.toggle('hidden', visible > 0);
+
+  // Sort
+  const grid = document.getElementById('library-cards');
+  const sortedCards = Array.from(cards).filter(c => c.style.display !== 'none');
+  if (sort === 'newest') sortedCards.reverse();
+  sortedCards.forEach(c => grid.appendChild(c));
+}
+
+function toggleSelectMode() {
+  selectMode = !selectMode;
+  document.querySelectorAll('.library-card-select').forEach(el => el.classList.toggle('hidden', !selectMode));
+  document.getElementById('bulk-bar').classList.toggle('hidden', !selectMode);
+  document.getElementById('select-btn').textContent = selectMode ? 'Cancel' : 'Select';
+  if (!selectMode) {
+    selectedIds.clear();
+    document.querySelectorAll('.item-checkbox').forEach(cb => cb.checked = false);
+  }
+}
+
+function updateSelection() {
+  selectedIds = new Set(Array.from(document.querySelectorAll('.item-checkbox:checked')).map(cb => cb.dataset.id));
+  document.getElementById('selection-count').textContent = `${selectedIds.size} selected`;
+}
+
+async function deleteItem(id, btn) {
+  if (!confirm('Delete this item?')) return;
+  btn.closest('.library-card').style.opacity = '0.4';
+  try {
+    const res = await apiFetch(`/api/library/${id}`, {method: 'DELETE'});
+    if (res.success) {
+      btn.closest('.library-card').remove();
+      showToast('Deleted', 'success');
+    }
+  } catch(e) { btn.closest('.library-card').style.opacity = ''; }
+}
+
+async function deleteSelected() {
+  if (!selectedIds.size) return;
+  if (!confirm(`Delete ${selectedIds.size} items?`)) return;
+  for (const id of selectedIds) {
+    try {
+      await apiFetch(`/api/library/${id}`, {method: 'DELETE'});
+      document.querySelector(`.library-card[data-id="${id}"]`)?.remove();
+    } catch(e) {}
+  }
+  toggleSelectMode();
+  showToast(`${selectedIds.size} items deleted`, 'success');
+}
+
+async function toggleFav(id, btn) {
+  const res = await apiFetch(`/api/library/${id}/favourite`, {method: 'POST'});
+  if (res.success) {
+    btn.classList.toggle('active');
+    const svg = btn.querySelector('svg');
+    const isFav = btn.classList.contains('active');
+    svg.setAttribute('fill', isFav ? 'currentColor' : 'none');
+    btn.closest('.library-card').dataset.fav = isFav ? '1' : '0';
+  }
+}
+
+function repurposeItem(id) {
+  window.location.href = `{{ url_for('repurpose') }}?from_library=${id}`;
+}
+</script>
+{% endblock %}

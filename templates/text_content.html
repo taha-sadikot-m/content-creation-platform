@@ -1,0 +1,748 @@
+{% extends "base.html" %}
+{% block title %}Text Studio{% endblock %}
+{% block breadcrumb %}Text Studio{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Text Studio Layout ───────────────────────────────────────────────── */
+.ts-wrap {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 130px);
+  overflow: hidden;
+}
+.ts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  flex-shrink: 0;
+}
+.ts-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ts-title { font-size: 18px; font-weight: 800; color: var(--text-primary); }
+.brand-context-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  background: var(--accent-light, #ede9fe);
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.brand-context-badge.no-brand {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+/* ── Split pane ───────────────────────────────────────────────────────── */
+.ts-split {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+.ts-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl, 14px);
+  background: var(--surface);
+}
+.ts-right {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* ── Ideas section (top of left panel) ──────────────────────────────── */
+.ideas-panel {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.ideas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 8px;
+  background: var(--surface-2, #f8fafc);
+  border-bottom: 1px solid var(--border);
+}
+.ideas-header-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+.ideas-refresh {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: var(--r);
+  transition: all var(--t-fast);
+}
+.ideas-refresh:hover { background: var(--border); color: var(--text-primary); }
+
+.ideas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+.idea-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+  cursor: pointer;
+  transition: background var(--t-fast);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.idea-card:nth-child(even) { border-right: none; }
+.idea-card:nth-last-child(-n+2) { border-bottom: none; }
+.idea-card:hover { background: var(--accent-light, #ede9fe); }
+.idea-card-emoji { font-size: 16px; line-height: 1; }
+.idea-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.idea-card-format {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.ideas-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+  grid-column: 1/-1;
+}
+
+/* ── Left form area ──────────────────────────────────────────────────── */
+.ts-form-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* ── Compact format picker ───────────────────────────────────────────── */
+.compact-format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.compact-format-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all var(--t-fast);
+  background: var(--surface);
+}
+.compact-format-card:hover { border-color: var(--accent); background: var(--accent-light, #ede9fe); }
+.compact-format-card.active { border-color: var(--accent); background: var(--accent-light, #ede9fe); }
+.compact-format-card.active .cfc-icon { background: var(--accent); }
+.cfc-icon {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  background: var(--surface-2, #f1f5f9);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: background var(--t-fast);
+}
+.cfc-text { display: flex; flex-direction: column; min-width: 0; }
+.cfc-label { font-size: 11px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfc-desc { font-size: 9px; color: var(--text-muted); white-space: nowrap; }
+
+/* ── Format pill group (sub-options) ─────────────────────────────────── */
+.sub-opts { display: flex; flex-wrap: wrap; gap: 4px; }
+.sub-pill {
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  background: var(--surface);
+  transition: all var(--t-fast);
+}
+.sub-pill:hover { border-color: var(--accent); color: var(--accent); }
+.sub-pill.active { border-color: var(--accent); background: var(--accent-light, #ede9fe); color: var(--accent); font-weight: 700; }
+
+/* ── Right output panel ──────────────────────────────────────────────── */
+.output-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl, 14px);
+  overflow: hidden;
+  background: var(--surface);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.output-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2, #f8fafc);
+  flex-shrink: 0;
+}
+.output-card-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* ── Variant cards ────────────────────────────────────────────────────── */
+.variant-card { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 12px; background: var(--surface); }
+.variant-card:last-child { margin-bottom: 0; }
+.variant-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface-2, #f8fafc);
+  border-bottom: 1px solid var(--border);
+}
+.variant-card-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.variant-card-body { padding: 14px; }
+.variant-card-footer {
+  display: flex; gap: 6px; padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2, #f8fafc);
+}
+
+.variant-card-body h1,.variant-card-body h2,.variant-card-body h3 {
+  font-size:15px;font-weight:700;color:var(--text-primary);margin:14px 0 6px;
+}
+.variant-card-body h1{font-size:17px;}
+.variant-card-body p { margin:0 0 10px;line-height:1.65;color:var(--text-secondary); }
+.variant-card-body p:last-child{margin-bottom:0;}
+.variant-card-body ul,.variant-card-body ol { padding-left:20px;margin:6px 0 10px; }
+.variant-card-body li { margin-bottom:5px;line-height:1.6;color:var(--text-secondary); }
+.variant-card-body strong { color:var(--text-primary);font-weight:700; }
+.variant-card-body em { font-style:italic; }
+.variant-card-body code {
+  background:var(--surface-2);border-radius:4px;padding:1px 5px;
+  font-size:12px;font-family:monospace;color:var(--accent);
+}
+.variant-card-body blockquote {
+  border-left:3px solid var(--accent);padding-left:12px;
+  margin:10px 0;color:var(--text-muted);font-style:italic;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ts-wrap">
+
+  <!-- Compact header -->
+  <div class="ts-header">
+    <div class="ts-header-left">
+      <div class="ts-title">✍️ Text Studio</div>
+      {% if brand %}
+      <span class="brand-context-badge">🧠 {{ brand.name }}</span>
+      {% else %}
+      <a href="/brand-setup" class="brand-context-badge no-brand" style="text-decoration:none;">⚪ Set up brand →</a>
+      {% endif %}
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost btn-sm" id="copy-all-btn" onclick="copyAll()" style="display:none">Copy All</button>
+      <button class="btn btn-secondary btn-sm" id="save-lib-btn" onclick="saveContent()" style="display:none">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>
+        Save to Library
+      </button>
+    </div>
+  </div>
+
+  <!-- Split layout -->
+  <div class="ts-split">
+
+    <!-- LEFT PANEL -->
+    <div class="ts-left">
+
+      <!-- AI Ideas -->
+      <div class="ideas-panel">
+        <div class="ideas-header">
+          <div class="ideas-header-title">✨ AI Ideas for You</div>
+          <button class="ideas-refresh" onclick="loadIdeas()" title="Refresh ideas">↻</button>
+        </div>
+        <div class="ideas-grid" id="ideas-grid">
+          <div class="ideas-loading">
+            <div class="spinner" style="width:14px;height:14px;border-width:2px;"></div>
+            <span>Loading ideas…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form area -->
+      <div class="ts-form-area">
+
+        <!-- Format Picker -->
+        <div>
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:8px;">Format</div>
+          <div class="compact-format-grid" id="format-grid">
+            <div class="compact-format-card active" data-format="linkedin_post" onclick="selectFormat(this)">
+              <div class="cfc-icon">💼</div>
+              <div class="cfc-text"><div class="cfc-label">LinkedIn Post</div><div class="cfc-desc">Hook → Insight → CTA</div></div>
+            </div>
+            <div class="compact-format-card" data-format="twitter_thread" onclick="selectFormat(this)">
+              <div class="cfc-icon">🐦</div>
+              <div class="cfc-text"><div class="cfc-label">Twitter Thread</div><div class="cfc-desc">8–12 tweet thread</div></div>
+            </div>
+            <div class="compact-format-card" data-format="ad_copy" onclick="selectFormat(this)">
+              <div class="cfc-icon">📣</div>
+              <div class="cfc-text"><div class="cfc-label">Ad Copy</div><div class="cfc-desc">5 variants + headlines</div></div>
+            </div>
+            <div class="compact-format-card" data-format="blog_post" onclick="selectFormat(this)">
+              <div class="cfc-icon">📝</div>
+              <div class="cfc-text"><div class="cfc-label">Blog Article</div><div class="cfc-desc">Full SEO post</div></div>
+            </div>
+            <div class="compact-format-card" data-format="email_sequence" onclick="selectFormat(this)">
+              <div class="cfc-icon">✉️</div>
+              <div class="cfc-text"><div class="cfc-label">Email Sequence</div><div class="cfc-desc">3–5 email flow</div></div>
+            </div>
+            <div class="compact-format-card" data-format="sales_proposal" onclick="selectFormat(this)">
+              <div class="cfc-icon">🤝</div>
+              <div class="cfc-text"><div class="cfc-label">Sales Proposal</div><div class="cfc-desc">Problem → ROI</div></div>
+            </div>
+            <div class="compact-format-card" data-format="content_ideas" onclick="selectFormat(this)">
+              <div class="cfc-icon">💡</div>
+              <div class="cfc-text"><div class="cfc-label">Content Ideas</div><div class="cfc-desc">10 niche topics</div></div>
+            </div>
+            <div class="compact-format-card" data-format="cold_outreach" onclick="selectFormat(this)">
+              <div class="cfc-icon">🎯</div>
+              <div class="cfc-text"><div class="cfc-label">Cold Outreach</div><div class="cfc-desc">Personalized DMs</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-options (conditional) -->
+        <div id="linkedin-opts">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:6px;">Post Style</div>
+          <div class="sub-opts">
+            <button class="sub-pill active" data-style="thought_leadership" onclick="selectPill(this,'linkedin_style')">Thought Leadership</button>
+            <button class="sub-pill" data-style="how_to_guide" onclick="selectPill(this,'linkedin_style')">How-To</button>
+            <button class="sub-pill" data-style="data_insight" onclick="selectPill(this,'linkedin_style')">Data Insight</button>
+            <button class="sub-pill" data-style="case_study" onclick="selectPill(this,'linkedin_style')">Case Study</button>
+            <button class="sub-pill" data-style="controversy" onclick="selectPill(this,'linkedin_style')">Hot Take</button>
+          </div>
+        </div>
+
+        <div id="email-opts" style="display:none;">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:6px;">Email Type</div>
+          <div class="sub-opts">
+            <button class="sub-pill active" data-style="cold" onclick="selectPill(this,'email_type')">Cold Outreach</button>
+            <button class="sub-pill" data-style="nurture" onclick="selectPill(this,'email_type')">Nurture Flow</button>
+            <button class="sub-pill" data-style="reengagement" onclick="selectPill(this,'email_type')">Re-engagement</button>
+            <button class="sub-pill" data-style="onboarding" onclick="selectPill(this,'email_type')">Onboarding</button>
+          </div>
+        </div>
+
+        <!-- Topic -->
+        <div class="form-group" style="margin:0;">
+          <label class="form-label required" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Topic / Core Idea</label>
+          <textarea class="textarea" id="topic" rows="3" placeholder="e.g. Why CFOs are the secret force behind AI adoption — and how they cut OpEx by 30%"></textarea>
+        </div>
+
+        <!-- ICP + Tone -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Target Role</label>
+            <input type="text" class="input" id="target-role" placeholder="CFO, CMO, CTO">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Tone</label>
+            <select class="input" id="tone-override">
+              <option value="">Brand tone</option>
+              <option value="authoritative">Authoritative</option>
+              <option value="conversational">Conversational</option>
+              <option value="provocative">Provocative</option>
+              <option value="educational">Educational</option>
+              <option value="inspirational">Inspirational</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Variants + Generate -->
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);white-space:nowrap;">Variants:</div>
+          <input type="range" id="variants-count" min="1" max="5" value="3" style="flex:1;" oninput="document.getElementById('variants-val').textContent=this.value">
+          <div class="badge badge-accent" style="white-space:nowrap;"><span id="variants-val">3</span>x</div>
+        </div>
+
+        <button class="btn btn-primary w-full" id="gen-btn" onclick="generateContent()" style="margin-top:auto;">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/>
+          </svg>
+          Generate Content
+        </button>
+
+      </div><!-- /ts-form-area -->
+    </div><!-- /ts-left -->
+
+    <!-- RIGHT: Output -->
+    <div class="ts-right">
+      <div class="output-card">
+        <div class="output-card-header">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--text-primary);">Generated Content</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="output-subtitle">Your content will appear here</div>
+          </div>
+        </div>
+        <div class="output-card-body" id="output-area">
+          <div class="empty-state">
+            <div class="empty-state-icon">✍️</div>
+            <div class="empty-state-title">Ready to generate</div>
+            <div class="empty-state-desc">Click an idea card to auto-fill the form, then hit Generate. Or write your own brief.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /ts-split -->
+</div><!-- /ts-wrap -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentFormat = 'linkedin_post';
+let currentLinkedinStyle = 'thought_leadership';
+let currentEmailType = 'cold';
+let generatedContent = null;
+let allIdeas = [];  // Store ideas by index to avoid inline JSON escaping bugs
+
+// ── Format selection ────────────────────────────────────────────────────────
+function selectFormat(el) {
+  document.querySelectorAll('.compact-format-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFormat = el.dataset.format;
+  document.getElementById('linkedin-opts').style.display = currentFormat === 'linkedin_post' ? '' : 'none';
+  document.getElementById('email-opts').style.display    = currentFormat === 'email_sequence' ? '' : 'none';
+}
+
+function selectPill(el, group) {
+  el.closest('.sub-opts').querySelectorAll('.sub-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  if (group === 'linkedin_style') currentLinkedinStyle = el.dataset.style;
+  if (group === 'email_type')     currentEmailType     = el.dataset.style;
+}
+
+// ── AI Ideas ────────────────────────────────────────────────────────────────
+async function loadIdeas() {
+  const grid = document.getElementById('ideas-grid');
+  grid.innerHTML = `<div class="ideas-loading"><div class="spinner" style="width:14px;height:14px;border-width:2px;"></div><span>Generating ideas…</span></div>`;
+  try {
+    const res = await apiFetch('/api/ideas/generate', {method:'POST', body: JSON.stringify({page_type: 'text'})});
+    if (res.success && res.ideas && res.ideas.length) {
+      renderIdeas(res.ideas.slice(0, 6));
+    } else {
+      grid.innerHTML = `<div class="ideas-loading" style="color:var(--text-muted);font-size:11px;">
+        <span>No ideas — <a href="/brand-setup" style="color:var(--accent);">Set up brand</a> first</span></div>`;
+    }
+  } catch(e) {
+    grid.innerHTML = `<div class="ideas-loading" style="font-size:11px;color:var(--text-muted);">Could not load ideas</div>`;
+  }
+}
+
+function renderIdeas(ideas) {
+  const FORMAT_LABELS = {
+    linkedin_post:'LinkedIn', twitter_thread:'Twitter', ad_copy:'Ad Copy',
+    blog_post:'Blog', email_sequence:'Email', sales_proposal:'Proposal',
+    content_ideas:'Ideas', cold_outreach:'Outreach'
+  };
+  // Store globally and reference by index — avoids JSON-in-attribute escaping bugs
+  allIdeas = ideas;
+  document.getElementById('ideas-grid').innerHTML = ideas.map((idea, i) => `
+    <div class="idea-card" onclick="applyIdea(${i})">
+      <div class="idea-card-emoji">${escTxt(idea.emoji || '✨')}</div>
+      <div class="idea-card-title">${escTxt(idea.title || '')}</div>
+      <div class="idea-card-format">${FORMAT_LABELS[idea.values?.format] || idea.values?.format || ''}</div>
+    </div>
+  `).join('');
+}
+
+function escTxt(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function applyIdea(idx) {
+  const idea = allIdeas[idx];
+  if (!idea) return;
+  const vals = idea.values || {};
+  // Select format
+  if (vals.format) {
+    const fc = document.querySelector(`[data-format="${vals.format}"]`);
+    if (fc) selectFormat(fc);
+  }
+  // Fill topic
+  if (vals.topic) document.getElementById('topic').value = vals.topic;
+  // Fill audience
+  if (vals.audience) document.getElementById('target-role').value = vals.audience;
+  // Select sub-pill if provided
+  if (vals.format_type) {
+    const pill = document.querySelector(`[data-style="${vals.format_type}"]`);
+    if (pill) selectPill(pill, 'linkedin_style');
+  }
+  showToast(`"${idea.title}" applied → hit Generate!`, 'success');
+}
+
+// ── Generate ────────────────────────────────────────────────────────────────
+async function generateContent() {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) { showToast('Please enter a topic', 'error'); return; }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner"></div> Generating…`;
+
+  const outputArea = document.getElementById('output-area');
+  outputArea.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      ${[1,2,3].map(()=>`<div><div class="skeleton" style="height:14px;width:55%;margin-bottom:8px;"></div><div class="skeleton" style="height:72px;"></div></div>`).join('')}
+    </div>`;
+
+  try {
+    const payload = {
+      format: currentFormat,
+      topic,
+      target_role: document.getElementById('target-role').value,
+      tone_override: document.getElementById('tone-override').value,
+      variants: parseInt(document.getElementById('variants-count').value),
+      linkedin_style: currentLinkedinStyle,
+      email_type: currentEmailType
+    };
+
+    const res = await apiFetch('/api/text/generate', {method:'POST', body: JSON.stringify(payload)});
+    if (res.success) {
+      generatedContent = res;
+      renderOutput(res);
+      document.getElementById('copy-all-btn').style.display = '';
+      document.getElementById('save-lib-btn').style.display = '';
+      showToast('✅ Content generated!', 'success');
+    } else {
+      outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Generation failed</div><div class="empty-state-desc">${res.error || 'Unknown error'}</div></div>`;
+    }
+  } catch(e) {
+    outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/></svg> Generate Content`;
+}
+
+/* ── Normalize every backend response shape into an array of strings ── */
+function normalizeToVariants(res) {
+  // LinkedIn / cold_outreach / generic → variants[] or content string
+  if (res.variants && Array.isArray(res.variants) && res.variants.length) {
+    return res.variants.map(v => (typeof v === 'string') ? v : JSON.stringify(v, null, 2));
+  }
+  if (res.content && typeof res.content === 'string') return [res.content];
+
+  // Twitter thread → res.tweets (array of strings or {tweet/text} objects)
+  if (res.tweets && Array.isArray(res.tweets)) {
+    const lines = res.tweets.map((t, i) => {
+      const txt = typeof t === 'string' ? t : (t.tweet || t.text || t.content || JSON.stringify(t));
+      return `**${i + 1}/** ${txt}`;
+    });
+    return [lines.join('\n\n')];
+  }
+
+  // Email sequence → res.emails (array of {subject, body} objects or strings)
+  if (res.emails && Array.isArray(res.emails)) {
+    return res.emails.map((e, i) => {
+      if (typeof e === 'string') return e;
+      const subj = e.subject || e.Subject || `Email ${i + 1}`;
+      const body = e.body || e.Body || e.content || e.text || JSON.stringify(e, null, 2);
+      return `## ${subj}\n\n${body}`;
+    });
+  }
+
+  // Ad copy → res.ads (array of objects or strings)
+  if (res.ads && Array.isArray(res.ads)) {
+    return res.ads.map((a, i) => {
+      if (typeof a === 'string') return a;
+      const headline = a.headline || a.title || a.header || '';
+      const body     = a.body || a.copy || a.text || a.description || '';
+      const cta      = a.cta || a.call_to_action || '';
+      const parts = [`**Ad ${i + 1}**`];
+      if (headline) parts.push(`**Headline:** ${headline}`);
+      if (body)     parts.push(body);
+      if (cta)      parts.push(`**CTA:** ${cta}`);
+      return parts.join('\n\n') || JSON.stringify(a, null, 2);
+    });
+  }
+
+  // Blog post → res.blog (object with seo_title + body, or string)
+  if (res.blog) {
+    const b = res.blog;
+    if (typeof b === 'string') return [b];
+    const title = b.seo_title || b.title || '';
+    const body  = b.body || b.content || b.article || b.text || JSON.stringify(b, null, 2);
+    return [title ? `# ${title}\n\n${body}` : body];
+  }
+
+  // Sales proposal → res.proposal (object or string)
+  if (res.proposal) {
+    const p = res.proposal;
+    if (typeof p === 'string') return [p];
+    // Try to build a readable markdown version
+    const parts = [];
+    if (p.title)             parts.push(`# ${p.title}`);
+    if (p.executive_summary) parts.push(`## Executive Summary\n${p.executive_summary}`);
+    if (p.problem_statement) parts.push(`## The Challenge\n${p.problem_statement}`);
+    if (p.proposed_solution) parts.push(`## Our Solution\n${p.proposed_solution}`);
+    if (p.roi || p.value)    parts.push(`## ROI / Value\n${p.roi || p.value}`);
+    if (p.timeline)          parts.push(`## Timeline\n${p.timeline}`);
+    if (p.pricing || p.investment) parts.push(`## Investment\n${p.pricing || p.investment}`);
+    if (p.next_steps)        parts.push(`## Next Steps\n${p.next_steps}`);
+    return [parts.length ? parts.join('\n\n') : JSON.stringify(p, null, 2)];
+  }
+
+  // Content ideas → res.ideas (array of strings or objects)
+  if (res.ideas && Array.isArray(res.ideas)) {
+    const lines = res.ideas.map((idea, i) => {
+      if (typeof idea === 'string') return `${i + 1}. ${idea}`;
+      const title = idea.title || idea.idea || idea.topic || idea.hook || '';
+      const desc  = idea.description || idea.angle || idea.why || idea.rationale || '';
+      return `**${i + 1}. ${title}**${desc ? '\n' + desc : ''}`;
+    });
+    return [lines.join('\n\n')];
+  }
+
+  return ['No content returned from the server.'];
+}
+
+function renderOutput(res) {
+  const outputArea = document.getElementById('output-area');
+  const variants   = normalizeToVariants(res);
+  document.getElementById('output-subtitle').textContent =
+    `${variants.length} variant${variants.length > 1 ? 's' : ''} · ${currentFormat.replace(/_/g,' ')}`;
+
+  outputArea.innerHTML = variants.map((v, i) => `
+    <div class="variant-card fade-in" style="animation-delay:${i*0.08}s">
+      <div class="variant-card-header">
+        <div class="variant-card-label">${getVariantLabel(i)}</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-icon-sm" onclick="copyVariant(${i})" title="Copy">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="variant-card-body" data-idx="${i}">${formatContent(v)}</div>
+      <div class="variant-card-footer">
+        <span class="badge badge-accent">${estimateWords(v)} words</span>
+        <span class="badge badge-secondary">${estimateReadTime(v)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getVariantLabel(i) {
+  const labels = {
+    twitter_thread:  ['Thread'],
+    email_sequence:  ['Email 1','Email 2','Email 3','Email 4','Email 5'],
+    ad_copy:         ['Ad Variant'],
+    blog_post:       ['Article'],
+    sales_proposal:  ['Proposal'],
+    content_ideas:   ['30-Day Plan'],
+  };
+  const custom = labels[currentFormat];
+  if (custom) return custom[i] || `${custom[0]} ${i + 1}`;
+  return `Variant ${i + 1}`;
+}
+
+function formatContent(text) {
+  // Guard: never pass null/undefined to marked
+  if (text == null) return '<em style="color:var(--text-muted)">No content</em>';
+  if (typeof text === 'object') text = JSON.stringify(text, null, 2);
+  text = String(text);
+  if (!text.trim()) return '<em style="color:var(--text-muted)">No content</em>';
+
+  if (typeof marked !== 'undefined') {
+    marked.setOptions({ breaks: true, gfm: true });
+    return marked.parse(text);
+  }
+  // Fallback plain renderer
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/^### (.*$)/gm,'<h3>$1</h3>')
+    .replace(/^## (.*$)/gm,'<h2>$1</h2>')
+    .replace(/^# (.*$)/gm,'<h1>$1</h1>')
+    .replace(/\n/g,'<br>');
+}
+
+function estimateWords(text) {
+  if (typeof text === 'object') text = JSON.stringify(text);
+  return Math.round(text.split(/\s+/).length);
+}
+function estimateReadTime(text) {
+  return `${Math.ceil(estimateWords(text) / 200)} min read`;
+}
+
+function copyVariant(idx) {
+  const body = document.querySelectorAll('.variant-card-body')[idx];
+  navigator.clipboard.writeText(body.innerText).then(() => showToast('Copied!', 'success'));
+}
+
+function copyAll() {
+  const all = Array.from(document.querySelectorAll('.variant-card-body')).map(b => b.innerText).join('\n\n---\n\n');
+  navigator.clipboard.writeText(all).then(() => showToast('All variants copied!', 'success'));
+}
+
+async function saveContent() {
+  if (!generatedContent) return;
+  const topic = document.getElementById('topic').value.trim();
+  try {
+    const res = await apiFetch('/api/text/save', {
+      method:'POST',
+      body: JSON.stringify({format: currentFormat, title: topic.slice(0,80), content: generatedContent})
+    });
+    if (res.success) showToast('Saved to library! ✓', 'success');
+    else showToast('Failed to save', 'error');
+  } catch(e) { showToast('Error saving', 'error'); }
+}
+
+// ── Init ────────────────────────────────────────────────────────────────────
+// Pre-select format from URL param
+const urlFormat = new URLSearchParams(window.location.search).get('type');
+if (urlFormat) {
+  const fc = document.querySelector(`[data-format="${urlFormat}"]`);
+  if (fc) selectFormat(fc);
+}
+
+// Auto-load ideas on page load
+loadIdeas();
+</script>
+{% endblock %}

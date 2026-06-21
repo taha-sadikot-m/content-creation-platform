@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+{% block title %}Document Studio{% endblock %}
+{% block breadcrumb %}Document Studio{% endblock %}
+
+{% block extra_css %}
+<style>
+.ds-wrap {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 130px);
+  overflow: hidden;
+}
+.ds-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  flex-shrink: 0;
+}
+.ds-split {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+.ds-left {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl, 14px);
+  background: var(--surface);
+}
+.ds-right { overflow-y: auto; min-height: 0; }
+
+.brand-context-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  background: var(--accent-light, #ede9fe);
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.brand-context-badge.no-brand {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+/* Ideas */
+.ideas-panel { flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.ideas-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 8px;
+  background: var(--surface-2, #f8fafc);
+  border-bottom: 1px solid var(--border);
+}
+.ideas-header-title {
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted);
+}
+.ideas-refresh {
+  background: none; border: none; cursor: pointer; color: var(--text-muted);
+  font-size: 14px; padding: 2px 6px; border-radius: var(--r); transition: all var(--t-fast);
+}
+.ideas-refresh:hover { background: var(--border); color: var(--text-primary); }
+.ideas-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+}
+.idea-card {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 10px; cursor: pointer; transition: background var(--t-fast);
+  border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.idea-card:nth-child(even) { border-right: none; }
+.idea-card:nth-last-child(-n+2) { border-bottom: none; }
+.idea-card:hover { background: var(--accent-light, #ede9fe); }
+.idea-card-emoji { font-size: 14px; }
+.idea-card-title { font-size: 10px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+.idea-card-format { font-size: 9px; color: var(--text-muted); }
+.ideas-loading {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 14px; font-size: 12px; color: var(--text-muted);
+  grid-column: 1/-1;
+}
+
+/* Doc type tabs within left panel */
+.doc-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--surface-2, #f8fafc); }
+.doc-tab {
+  flex: 1; padding: 9px 4px; font-size: 11px; font-weight: 700;
+  color: var(--text-muted); cursor: pointer; text-align: center;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all var(--t-fast); user-select: none;
+}
+.doc-tab:hover { color: var(--text-primary); }
+.doc-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Form area */
+.ds-form-area {
+  flex: 1; overflow-y: auto; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px; min-height: 0;
+}
+.cmp-label {
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 6px;
+}
+.cmp-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.cmp-pill {
+  padding: 3px 9px; font-size: 10px; font-weight: 600;
+  border: 1.5px solid var(--border); border-radius: 99px;
+  cursor: pointer; color: var(--text-secondary); background: var(--surface);
+  transition: all var(--t-fast);
+}
+.cmp-pill:hover { border-color: var(--accent); color: var(--accent); }
+.cmp-pill.active { border-color: var(--accent); background: var(--accent-light, #ede9fe); color: var(--accent); font-weight: 700; }
+
+/* Output */
+.output-card {
+  border: 1px solid var(--border); border-radius: var(--r-xl, 14px);
+  overflow: hidden; background: var(--surface);
+  height: 100%; display: flex; flex-direction: column;
+}
+.output-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2, #f8fafc); flex-shrink: 0;
+}
+.output-card-body { flex: 1; overflow-y: auto; padding: 16px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ds-wrap">
+
+  <div class="ds-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="font-size:18px;font-weight:800;color:var(--text-primary);">📑 Document Studio</div>
+      {% if brand %}
+      <span class="brand-context-badge">🧠 {{ brand.name }}</span>
+      {% else %}
+      <a href="/brand-setup" class="brand-context-badge no-brand" style="text-decoration:none;">⚪ Set up brand →</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ds-split">
+
+    <!-- LEFT -->
+    <div class="ds-left">
+
+      <!-- AI Ideas -->
+      <div class="ideas-panel">
+        <div class="ideas-header">
+          <div class="ideas-header-title">✨ Document Ideas</div>
+          <button class="ideas-refresh" onclick="loadIdeas()" title="Refresh">↻</button>
+        </div>
+        <div class="ideas-grid" id="ideas-grid">
+          <div class="ideas-loading">
+            <div class="spinner" style="width:13px;height:13px;border-width:2px;"></div>
+            <span>Loading…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doc type tabs -->
+      <div class="doc-tabs">
+        <div class="doc-tab active" id="tab-docx" onclick="switchDocType('docx',this)">📄 Word</div>
+        <div class="doc-tab" id="tab-pptx" onclick="switchDocType('pptx',this)">📊 Slides</div>
+        <div class="doc-tab" id="tab-xlsx" onclick="switchDocType('xlsx',this)">📈 Excel</div>
+      </div>
+
+      <!-- Form area -->
+      <div class="ds-form-area">
+
+        <!-- DOCX Panel -->
+        <div id="panel-docx">
+          <div class="cmp-label">Document Type</div>
+          <div class="cmp-pills" id="docx-type-pills" style="margin-bottom:10px;">
+            <button class="cmp-pill active" data-val="executive_brief" onclick="selectPillGroup(this,'docx_type')">Executive Brief</button>
+            <button class="cmp-pill" data-val="whitepaper" onclick="selectPillGroup(this,'docx_type')">Whitepaper</button>
+            <button class="cmp-pill" data-val="case_study" onclick="selectPillGroup(this,'docx_type')">Case Study</button>
+            <button class="cmp-pill" data-val="proposal" onclick="selectPillGroup(this,'docx_type')">Proposal</button>
+            <button class="cmp-pill" data-val="report" onclick="selectPillGroup(this,'docx_type')">Report</button>
+            <button class="cmp-pill" data-val="policy" onclick="selectPillGroup(this,'docx_type')">Policy Doc</button>
+          </div>
+          <div class="form-group" style="margin:0 0 10px;">
+            <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);">What to create <span style="color:var(--text-muted);font-weight:400;">(AI generates title & structure)</span></label>
+            <textarea class="textarea" id="docx-brief" rows="4" placeholder="e.g. A brief on how we can reduce operational costs by 30% using AI automation, covering current state, tools, 90-day rollout, and expected ROI"></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div>
+              <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);">Audience</label>
+              <input type="text" class="input" id="docx-audience" placeholder="CFO, Board">
+            </div>
+            <div>
+              <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);">Length</label>
+              <select class="input" id="docx-length">
+                <option value="concise">Concise (1–2 pg)</option>
+                <option value="standard" selected>Standard (3–5 pg)</option>
+                <option value="comprehensive">Full (6–10 pg)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary w-full" onclick="generateDoc('docx')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/></svg>
+            Generate Word Doc
+          </button>
+        </div>
+
+        <!-- PPTX Panel -->
+        <div id="panel-pptx" style="display:none;">
+          <div class="cmp-label">Deck Type</div>
+          <div class="cmp-pills" id="pptx-type-pills" style="margin-bottom:10px;">
+            <button class="cmp-pill active" data-val="pitch_deck" onclick="selectPillGroup(this,'pptx_type')">Pitch Deck</button>
+            <button class="cmp-pill" data-val="qbr" onclick="selectPillGroup(this,'pptx_type')">QBR</button>
+            <button class="cmp-pill" data-val="strategy" onclick="selectPillGroup(this,'pptx_type')">Strategy</button>
+            <button class="cmp-pill" data-val="training" onclick="selectPillGroup(this,'pptx_type')">Training</button>
+            <button class="cmp-pill" data-val="proposal" onclick="selectPillGroup(this,'pptx_type')">Proposal</button>
+          </div>
+          <div class="form-group" style="margin:0 0 10px;">
+            <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);">What to create <span style="color:var(--text-muted);font-weight:400;">(AI generates all slides)</span></label>
+            <textarea class="textarea" id="pptx-brief" rows="4" placeholder="e.g. Pitch deck for Series A investors covering the problem, our AI-powered solution, market size, traction, team, and funding ask"></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div>
+              <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);">Slides</label>
+              <select class="input" id="pptx-slides">
+                <option value="8">8 slides</option>
+                <option value="12" selected>12 slides</option>
+                <option value="16">16 slides</option>
+                <option value="20">20 slides</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);">Audience</label>
+              <input type="text" class="input" id="pptx-audience" placeholder="Investors, C-suite">
+            </div>
+          </div>
+          <button class="btn btn-primary w-full" onclick="generateDoc('pptx')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/></svg>
+            Generate Deck
+          </button>
+        </div>
+
+        <!-- XLSX Panel -->
+        <div id="panel-xlsx" style="display:none;">
+          <div class="cmp-label">Template Type</div>
+          <div class="cmp-pills" id="xlsx-type-pills" style="margin-bottom:10px;">
+            <button class="cmp-pill active" data-val="budget" onclick="selectPillGroup(this,'xlsx_type')">Budget</button>
+            <button class="cmp-pill" data-val="campaign_tracker" onclick="selectPillGroup(this,'xlsx_type')">Campaign</button>
+            <button class="cmp-pill" data-val="roi_calculator" onclick="selectPillGroup(this,'xlsx_type')">ROI Calc</button>
+            <button class="cmp-pill" data-val="headcount_planner" onclick="selectPillGroup(this,'xlsx_type')">Headcount</button>
+            <button class="cmp-pill" data-val="project_tracker" onclick="selectPillGroup(this,'xlsx_type')">Project</button>
+          </div>
+          <div class="form-group" style="margin:0 0 10px;">
+            <label class="form-label" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);">What to create / context</label>
+            <textarea class="textarea" id="xlsx-context" rows="3" placeholder="e.g. Q3 marketing budget tracker for SuiteAI covering 5 departments, with variance analysis and monthly breakdown"></textarea>
+          </div>
+          <div class="cmp-label">Time Period</div>
+          <div class="cmp-pills" id="xlsx-period-pills" style="margin-bottom:10px;">
+            <button class="cmp-pill active" data-val="quarterly" onclick="selectPillGroup(this,'xlsx_period')">Quarterly</button>
+            <button class="cmp-pill" data-val="annual" onclick="selectPillGroup(this,'xlsx_period')">Annual</button>
+            <button class="cmp-pill" data-val="monthly" onclick="selectPillGroup(this,'xlsx_period')">Monthly</button>
+          </div>
+          <button class="btn btn-primary w-full" onclick="generateDoc('xlsx')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/></svg>
+            Generate Spreadsheet
+          </button>
+        </div>
+
+      </div>
+    </div><!-- /ds-left -->
+
+    <!-- RIGHT: Output -->
+    <div class="ds-right">
+      <div class="output-card">
+        <div class="output-card-header">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--text-primary);">Document Output</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="output-subtitle">Your document will appear here</div>
+          </div>
+        </div>
+        <div class="output-card-body" id="doc-output-area">
+          <div class="empty-state">
+            <div class="empty-state-icon">📑</div>
+            <div class="empty-state-title">Ready to generate</div>
+            <div class="empty-state-desc">Click an idea or fill in the form, then hit Generate.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentDocType = 'docx';
+let currentDocxType = 'executive_brief';
+let currentPptxType = 'pitch_deck';
+let currentXlsxType = 'budget';
+let currentXlsxPeriod = 'quarterly';
+
+function switchDocType(type, el) {
+  document.querySelectorAll('.doc-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['docx','pptx','xlsx'].forEach(t => {
+    document.getElementById(`panel-${t}`).style.display = t === type ? '' : 'none';
+  });
+  currentDocType = type;
+}
+
+function selectPillGroup(el, group) {
+  el.closest('.cmp-pills').querySelectorAll('.cmp-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  if (group === 'docx_type')   currentDocxType   = el.dataset.val;
+  if (group === 'pptx_type')   currentPptxType   = el.dataset.val;
+  if (group === 'xlsx_type')   currentXlsxType   = el.dataset.val;
+  if (group === 'xlsx_period') currentXlsxPeriod = el.dataset.val;
+}
+
+// ── AI Ideas ──────────────────────────────────────────────────────────────
+async function loadIdeas() {
+  const grid = document.getElementById('ideas-grid');
+  grid.innerHTML = `<div class="ideas-loading"><div class="spinner" style="width:13px;height:13px;border-width:2px;"></div><span>Loading…</span></div>`;
+  try {
+    const res = await apiFetch('/api/ideas/generate', {method:'POST', body: JSON.stringify({page_type:'document'})});
+    if (res.success && res.ideas?.length) {
+      renderIdeas(res.ideas.slice(0,6));
+    } else {
+      grid.innerHTML = `<div class="ideas-loading" style="font-size:11px;">
+        <span>No ideas — <a href="/brand-setup" style="color:var(--accent);">Set up brand</a></span></div>`;
+    }
+  } catch(e) {
+    grid.innerHTML = `<div class="ideas-loading" style="font-size:11px;color:var(--text-muted);">Could not load</div>`;
+  }
+}
+
+let _docIdeas = [];
+
+function renderIdeas(ideas) {
+  _docIdeas = ideas;
+  const DOC_ICONS = {docx:'📄', pptx:'📊', xlsx:'📈'};
+  document.getElementById('ideas-grid').innerHTML = ideas.map((idea, i) => `
+    <div class="idea-card" onclick="applyIdea(${i})">
+      <div class="idea-card-emoji">${DOC_ICONS[idea.values?.doc_type] || idea.emoji || '📑'}</div>
+      <div class="idea-card-title">${idea.title}</div>
+      <div class="idea-card-format">${(idea.values?.doc_type || '').toUpperCase()} · ${idea.values?.sub_type?.replace(/_/g,' ') || ''}</div>
+    </div>
+  `).join('');
+}
+
+function applyIdea(idx) {
+  const idea = _docIdeas[idx];
+  if (!idea) return;
+  const vals = idea.values || {};
+
+  // Switch doc type
+  if (vals.doc_type) {
+    const tab = document.getElementById('tab-' + vals.doc_type);
+    if (tab) switchDocType(vals.doc_type, tab);
+  }
+
+  // Fill sub-type pill
+  if (vals.sub_type) {
+    const pill = document.querySelector(`[data-val="${vals.sub_type}"]`);
+    if (pill) selectPillGroup(pill, vals.doc_type + '_type');
+  }
+
+  // Fill brief — combine title + description as the creative brief
+  const briefEl = document.getElementById(`${vals.doc_type}-brief`);
+  if (briefEl) {
+    const ideaText = [idea.title, vals.brief || idea.description].filter(Boolean).join(' — ');
+    briefEl.value = ideaText;
+  }
+  // Audience
+  if (vals.audience) {
+    const el = document.getElementById(`${vals.doc_type}-audience`);
+    if (el) el.value = vals.audience;
+  }
+
+  showToast(`"${idea.title}" applied → hit Generate!`, 'success');
+}
+
+// ── Generate ──────────────────────────────────────────────────────────────
+async function generateDoc(type) {
+  const btn = event.target.closest('button');
+  btn.disabled = true;
+  const originalHTML = btn.innerHTML;
+  btn.innerHTML = `<div class="spinner"></div> Generating ${type.toUpperCase()}…`;
+
+  const outputArea = document.getElementById('doc-output-area');
+  const subtitle   = document.getElementById('output-subtitle');
+  outputArea.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;">${[1,2,3,4].map(()=>`<div class="skeleton" style="height:14px;border-radius:4px;"></div>`).join('')}</div>`;
+  subtitle.textContent = 'Generating…';
+
+  let payload = {doc_type: type};
+
+  if (type === 'docx') {
+    const brief = document.getElementById('docx-brief').value.trim();
+    if (!brief) { showToast('Describe what to create first', 'error'); btn.disabled=false; btn.innerHTML=originalHTML; return; }
+    Object.assign(payload, {sub_type: currentDocxType,
+      brief,
+      audience: document.getElementById('docx-audience').value,
+      length: document.getElementById('docx-length').value});
+  } else if (type === 'pptx') {
+    const brief = document.getElementById('pptx-brief').value.trim();
+    if (!brief) { showToast('Describe what to create first', 'error'); btn.disabled=false; btn.innerHTML=originalHTML; return; }
+    Object.assign(payload, {sub_type: currentPptxType,
+      brief,
+      slide_count: parseInt(document.getElementById('pptx-slides').value),
+      audience: document.getElementById('pptx-audience').value});
+  } else {
+    const ctx = document.getElementById('xlsx-context').value.trim();
+    if (!ctx) { showToast('Describe what to create first', 'error'); btn.disabled=false; btn.innerHTML=originalHTML; return; }
+    Object.assign(payload, {sub_type: currentXlsxType,
+      context: ctx,
+      period: currentXlsxPeriod});
+  }
+
+  try {
+    const res = await apiFetch('/api/documents/generate', {method:'POST', body: JSON.stringify(payload)});
+    if (res.success) {
+      const iconMap = {docx:'📄', pptx:'📊', xlsx:'📈'};
+      outputArea.innerHTML = `
+        <div style="text-align:center;padding:40px 0 32px;">
+          <div style="font-size:52px;margin-bottom:16px;">${iconMap[type]}</div>
+          <div style="font-size:18px;font-weight:800;color:var(--text-primary);margin-bottom:6px;">${res.filename || 'Document Ready'}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:24px;">${res.file_size || ''} · ${type.toUpperCase()}</div>
+          <a href="${res.web_path}" download class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download ${type.toUpperCase()}
+          </a>
+        </div>
+        ${res.outline ? `
+          <div style="padding:16px;background:var(--surface-2);border-radius:var(--r);border:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:10px;">Document Outline</div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">${res.outline.replace(/\n/g,'<br>')}</div>
+          </div>` : ''}`;
+      subtitle.textContent = `${type.toUpperCase()} document ready`;
+      showToast('Document generated! ✓', 'success');
+    } else {
+      outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Failed</div><div class="empty-state-desc">${res.error}</div></div>`;
+    }
+  } catch(e) {
+    outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+  }
+  btn.disabled = false; btn.innerHTML = originalHTML;
+}
+
+// Init
+loadIdeas();
+</script>
+{% endblock %}
