@@ -1765,10 +1765,14 @@ def api_onlyoffice_editor_config():
     docs_url   = (config.ONLYOFFICE_DOCS_URL  or "").rstrip("/")
     jwt_secret =  config.ONLYOFFICE_JWT_SECRET or ""
 
-    # app_url is the public URL of this Flask app that OnlyOffice server can reach.
-    # If not set in .env, fall back to the current request's host (works for local dev).
+    # Determine public app URL (needed so OnlyOffice server can fetch the file and post callbacks).
+    # Priority: ONLYOFFICE_APP_URL env > RENDER_EXTERNAL_URL (auto-set by Render) > request.host_url
     cfg_app_url = (config.ONLYOFFICE_APP_URL or "").rstrip("/")
-    app_url = cfg_app_url or request.host_url.rstrip("/")
+    render_url  = os.environ.get("RENDER_EXTERNAL_URL", "").rstrip("/")
+    app_url = cfg_app_url or render_url or request.host_url.rstrip("/")
+    # Ensure https on Render (host_url may come in as http behind Render's proxy)
+    if render_url and app_url.startswith("http://"):
+        app_url = "https://" + app_url[7:]
 
     if not docs_url:
         return jsonify({"success": False, "error": "OnlyOffice not configured"})
@@ -1809,7 +1813,13 @@ def api_onlyoffice_editor_config():
         try:
             import jwt as _jwt
             token = _jwt.encode(editor_config, jwt_secret, algorithm="HS256")
+            # PyJWT < 2.0 returns bytes; >= 2.0 returns str. Normalise to str.
+            if isinstance(token, bytes):
+                token = token.decode("utf-8")
             editor_config["token"] = token
+            app.logger.info(f"[onlyoffice] JWT token added for {safe}")
+        except ImportError:
+            app.logger.error("[onlyoffice] PyJWT not installed — add PyJWT>=2.4.0 to requirements.txt")
         except Exception as jwt_exc:
             app.logger.warning(f"[onlyoffice] JWT signing failed: {jwt_exc}")
 
@@ -1817,6 +1827,7 @@ def api_onlyoffice_editor_config():
         "success": True, "config": editor_config,
         "api_script": f"{docs_url}/web-apps/apps/api/documents/api.js",
         "filename": safe,
+        "app_url": app_url,  # include for debugging
     })
 
 
