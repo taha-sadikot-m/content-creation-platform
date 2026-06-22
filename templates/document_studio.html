@@ -131,7 +131,168 @@
   padding: 12px 16px; border-bottom: 1px solid var(--border);
   background: var(--surface-2, #f8fafc); flex-shrink: 0;
 }
-.output-card-body { flex: 1; overflow-y: auto; padding: 16px; }
+.output-card-body { flex: 1; overflow: hidden; padding: 16px; display: flex; flex-direction: column; }
+.output-card-body.editor-active { padding: 0; overflow: hidden; }
+
+/* OnlyOffice editor container */
+.oo-editor-wrap {
+  width: 100%; flex: 1; min-height: 0; position: relative;
+}
+#onlyoffice-placeholder { width: 100%; height: 100%; min-height: 680px; }
+
+/* Editor header bar */
+.oo-editor-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.oo-editor-header-title {
+  display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;
+  color: var(--text-primary); overflow: hidden;
+}
+.oo-editor-header-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oo-editor-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.oo-badge {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  padding: 2px 8px; border-radius: 99px;
+  background: #dcfce7; color: #166534; border: 1px solid #bbf7d0;
+}
+
+/* Download-only fallback card */
+.doc-ready-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 48px 32px; text-align: center; flex: 1;
+}
+.doc-ready-icon { font-size: 56px; margin-bottom: 16px; }
+.doc-ready-name { font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; }
+.doc-ready-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 28px; }
+.doc-ready-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* ---- Generate / Library panel tabs ---- */
+.ds-panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2, #f8fafc);
+  flex-shrink: 0;
+}
+.ds-panel-tab {
+  flex: 1;
+  padding: 9px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: center;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all var(--t-fast);
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.ds-panel-tab:hover { color: var(--text-primary); }
+.ds-panel-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---- Library panel container ---- */
+.lib-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.lib-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  gap: 8px;
+  flex: 1;
+}
+.lib-empty-icon { opacity: .3; margin-bottom: 4px; }
+.lib-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.lib-section-label {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-muted);
+  padding: 6px 2px 3px;
+  margin-top: 2px;
+}
+
+/* ---- Library doc card ---- */
+.lib-doc-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--r, 8px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.lib-doc-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-light, #fff7ed);
+}
+.lib-doc-card.active {
+  border-color: var(--accent);
+  background: var(--accent-light, #fff7ed);
+}
+.lib-doc-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lib-doc-icon.word  { background: #dbeafe; color: #1d4ed8; }
+.lib-doc-icon.slide { background: #fef3c7; color: #b45309; }
+.lib-doc-icon.cell  { background: #dcfce7; color: #15803d; }
+.lib-doc-info { flex: 1; min-width: 0; }
+.lib-doc-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+}
+.lib-doc-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.lib-doc-open {
+  flex-shrink: 0;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--r, 6px);
+  cursor: pointer;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  transition: opacity var(--t-fast);
+  white-space: nowrap;
+}
+.lib-doc-open:hover { opacity: .82; }
 </style>
 {% endblock %}
 
@@ -153,6 +314,22 @@
 
     <!-- LEFT -->
     <div class="ds-left">
+
+      <!-- Panel tabs: Generate / Library -->
+      <div class="ds-panel-tabs">
+        <div class="ds-panel-tab active" id="pltab-generate" onclick="switchPanelTab('generate',this)">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/></svg>
+          Generate
+        </div>
+        <div class="ds-panel-tab" id="pltab-library" onclick="switchPanelTab('library',this)">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Library
+          <span id="lib-count-badge" style="display:none;background:var(--accent);color:#fff;border-radius:99px;padding:1px 6px;font-size:9px;font-weight:800;margin-left:2px;"></span>
+        </div>
+      </div>
+
+      <!-- GENERATE PANEL -->
+      <div id="ds-panel-generate" style="display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0;">
 
       <!-- AI Ideas -->
       <div class="ideas-panel">
@@ -274,21 +451,51 @@
           </button>
         </div>
 
-      </div>
+      </div><!-- /ds-form-area -->
+      </div><!-- /ds-panel-generate -->
+
+      <!-- LIBRARY PANEL -->
+      <div id="ds-panel-library" style="display:none;flex:1;overflow:hidden;min-height:0;flex-direction:column;">
+        <div class="lib-panel" id="lib-doc-list">
+          <div class="lib-loading">
+            <div class="spinner" style="width:14px;height:14px;border-width:2px;"></div>
+            <span>Loading documents…</span>
+          </div>
+        </div>
+      </div><!-- /ds-panel-library -->
+
     </div><!-- /ds-left -->
 
     <!-- RIGHT: Output -->
     <div class="ds-right">
       <div class="output-card">
-        <div class="output-card-header">
-          <div>
+        <!-- Static header -->
+        <div class="output-card-header" id="output-header">
+          <div style="min-width:0;">
             <div style="font-size:13px;font-weight:800;color:var(--text-primary);">Document Output</div>
-            <div style="font-size:11px;color:var(--text-muted);" id="output-subtitle">Your document will appear here</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:1px;" id="output-subtitle">Your document will appear here</div>
           </div>
         </div>
+        <!-- Editor header bar (shown when editor is active) -->
+        <div class="oo-editor-header" id="oo-editor-header" style="display:none;">
+          <div class="oo-editor-header-title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span id="oo-editor-filename">Document</span>
+            <span class="oo-badge">Live Editor</span>
+          </div>
+          <div class="oo-editor-header-actions">
+            <a id="oo-download-btn" href="#" download class="btn btn-sm" style="display:none;padding:5px 12px;font-size:11px;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download
+            </a>
+          </div>
+        </div>
+        <!-- Body: empty state / loading / editor / fallback -->
         <div class="output-card-body" id="doc-output-area">
-          <div class="empty-state">
-            <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <div class="empty-state" style="margin:auto;">
+            <div class="empty-state-icon">
+              <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
             <div class="empty-state-title">Ready to generate</div>
             <div class="empty-state-desc">Click an idea or fill in the form, then hit Generate.</div>
           </div>
@@ -394,6 +601,113 @@ function applyIdea(idx) {
   showToast(`"${idea.title}" applied → hit Generate!`, 'success');
 }
 
+// ââ Panel tab switching âââââââââââââââââââââââââââââââââââââ
+function switchPanelTab(name, el) {
+  document.querySelectorAll('.ds-panel-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('ds-panel-generate').style.display = name === 'generate' ? 'flex' : 'none';
+  const libPanel = document.getElementById('ds-panel-library');
+  libPanel.style.display = name === 'library' ? 'flex' : 'none';
+  if (name === 'library') loadLibrary();
+}
+
+// ââ Document Library âââââââââââââââââââââââââââââââââââ
+let _libLoaded = false;
+
+function _escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+async function loadLibrary(force) {
+  if (_libLoaded && !force) return;
+  _libLoaded = true;
+  const list = document.getElementById('lib-doc-list');
+  list.innerHTML = '<div class="lib-loading"><div class="spinner" style="width:14px;height:14px;border-width:2px;"></div><span>Loading…</span></div>';
+  try {
+    const res = await apiFetch('/api/documents/library');
+    if (!res || !res.success || !Array.isArray(res.docs) || !res.docs.length) {
+      list.innerHTML = `<div class="lib-empty">
+        <div class="lib-empty-icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div style="font-size:12px;font-weight:700;">No documents yet</div>
+        <div style="font-size:11px;">Generate your first document to see it here.</div>
+      </div>`;
+      return;
+    }
+
+    // Update badge
+    const badge = document.getElementById('lib-count-badge');
+    if (badge) { badge.textContent = res.total; badge.style.display = ''; }
+
+    // Group by extension - explicit key check to handle any type coercion edge cases
+    const groups = { docx: [], pptx: [], xlsx: [] };
+    res.docs.forEach(d => {
+      const k = String(d.ext || '').trim().toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(groups, k)) groups[k].push(d);
+    });
+
+    const EXT_LABEL = { docx: 'Word Documents', pptx: 'Presentations', xlsx: 'Spreadsheets' };
+    const EXT_ICON = {
+      docx: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+      pptx: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+      xlsx: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+    };
+    const EXT_CLASS = { docx: 'word', pptx: 'slide', xlsx: 'cell' };
+
+    let html = '';
+    ['docx', 'pptx', 'xlsx'].forEach(ext => {
+      const docs = groups[ext];
+      if (!docs || !docs.length) return;
+      html += '<div class="lib-section-label">' + EXT_LABEL[ext] + ' (' + docs.length + ')</div>';
+      docs.forEach(doc => {
+        const safeTitle = _escHtml(doc.title || doc.filename);
+        const safeFile  = _escHtml(doc.filename);
+        const safePath  = _escHtml(doc.web_path);
+        const subLabel  = doc.sub_type
+          ? '<span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);">' + _escHtml(doc.sub_type) + '</span><br>'
+          : '';
+        const date = doc.created_at ? String(doc.created_at).split(' ')[0] : '';
+        html += '<div class="lib-doc-card" id="libcard-' + safeFile + '"'
+          + ' data-filename="' + safeFile + '" data-webpath="' + safePath + '" data-ext="' + ext + '"'
+          + ' onclick="openLibDoc(this.dataset.filename,this.dataset.webpath,this.dataset.ext,this)">'
+          + '<div class="lib-doc-icon ' + EXT_CLASS[ext] + '">' + EXT_ICON[ext] + '</div>'
+          + '<div class="lib-doc-info">'
+          + '<div class="lib-doc-name" title="' + safeTitle + '">' + subLabel + safeTitle + '</div>'
+          + '<div class="lib-doc-meta">' + date + ' · ' + (doc.size_kb || 0) + ' KB</div>'
+          + '</div>'
+          + '<button class="lib-doc-open"'
+          + ' onclick="event.stopPropagation();var c=this.closest(\'.lib-doc-card\');openLibDoc(c.dataset.filename,c.dataset.webpath,c.dataset.ext,c)">'
+          + 'Open</button>'
+          + '</div>';
+      });
+    });
+    list.innerHTML = html;
+  } catch(e) {
+    list.innerHTML = '<div class="lib-empty"><div style="font-size:12px;color:var(--text-muted);">Failed to load: ' + _escHtml(e.message) + '</div></div>';
+  }
+}
+
+let _activeLibCard = null;
+
+async function openLibDoc(filename, webPath, ext, cardEl) {
+  // Highlight active card
+  if (_activeLibCard) _activeLibCard.classList.remove('active');
+  _activeLibCard = cardEl;
+  cardEl.classList.add('active');
+
+  const subtitle = document.getElementById('output-subtitle');
+  subtitle.textContent = 'Opening in editorâ¦';
+
+  const fakeRes = { web_path: webPath, filename };
+  const opened = await _tryOpenEditor(filename, ext, fakeRes);
+  if (!opened) {
+    // OnlyOffice not configured: offer direct download instead
+    _showDownloadCard({ success: true, filename, web_path: webPath, file_size: '' }, ext);
+    subtitle.textContent = filename;
+  } else {
+    subtitle.textContent = filename;
+  }
+}
+
 // ── Generate ──────────────────────────────────────────────────────────────
 async function generateDoc(type) {
   const btn = event.target.closest('button');
@@ -403,7 +717,10 @@ async function generateDoc(type) {
 
   const outputArea = document.getElementById('doc-output-area');
   const subtitle   = document.getElementById('output-subtitle');
-  outputArea.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;">${[1,2,3,4].map(()=>`<div class="skeleton" style="height:14px;border-radius:4px;"></div>`).join('')}</div>`;
+
+  _hideEditorHeader();
+  outputArea.classList.remove('editor-active');
+  outputArea.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;width:100%;">${[1,2,3,4,5].map(()=>`<div class="skeleton" style="height:14px;border-radius:4px;"></div>`).join('')}</div>`;
   subtitle.textContent = 'Generating…';
 
   let payload = {doc_type: type};
@@ -411,56 +728,139 @@ async function generateDoc(type) {
   if (type === 'docx') {
     const brief = document.getElementById('docx-brief').value.trim();
     if (!brief) { showToast('Describe what to create first', 'error'); btn.disabled=false; btn.innerHTML=originalHTML; return; }
-    Object.assign(payload, {sub_type: currentDocxType,
-      brief,
+    Object.assign(payload, {sub_type: currentDocxType, brief,
       audience: document.getElementById('docx-audience').value,
-      length: document.getElementById('docx-length').value});
+      length:   document.getElementById('docx-length').value});
   } else if (type === 'pptx') {
     const brief = document.getElementById('pptx-brief').value.trim();
     if (!brief) { showToast('Describe what to create first', 'error'); btn.disabled=false; btn.innerHTML=originalHTML; return; }
-    Object.assign(payload, {sub_type: currentPptxType,
-      brief,
+    Object.assign(payload, {sub_type: currentPptxType, brief,
       slide_count: parseInt(document.getElementById('pptx-slides').value),
       audience: document.getElementById('pptx-audience').value});
   } else {
     const ctx = document.getElementById('xlsx-context').value.trim();
     if (!ctx) { showToast('Describe what to create first', 'error'); btn.disabled=false; btn.innerHTML=originalHTML; return; }
-    Object.assign(payload, {sub_type: currentXlsxType,
-      context: ctx,
-      period: currentXlsxPeriod});
+    Object.assign(payload, {sub_type: currentXlsxType, context: ctx, period: currentXlsxPeriod});
   }
 
   try {
     const res = await apiFetch('/api/documents/generate', {method:'POST', body: JSON.stringify(payload)});
     if (res.success) {
-      const iconMap = {docx:'', pptx:'', xlsx:''};
-      outputArea.innerHTML = `
-        <div style="text-align:center;padding:40px 0 32px;">
-          <div style="font-size:52px;margin-bottom:16px;">${iconMap[type]}</div>
-          <div style="font-size:18px;font-weight:800;color:var(--text-primary);margin-bottom:6px;">${res.filename || 'Document Ready'}</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:24px;">${res.file_size || ''} · ${type.toUpperCase()}</div>
-          <a href="${res.web_path}" download class="btn btn-primary">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download ${type.toUpperCase()}
-          </a>
-        </div>
-        ${res.outline ? `
-          <div style="padding:16px;background:var(--surface-2);border-radius:var(--r);border:1px solid var(--border);">
-            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:10px;">Document Outline</div>
-            <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">${res.outline.replace(/\n/g,'<br>')}</div>
-          </div>` : ''}`;
-      subtitle.textContent = `${type.toUpperCase()} document ready`;
+      const filename = res.filename || '';
+      subtitle.textContent = `${type.toUpperCase()} ready`;
       showToast('Document generated', 'success');
+      const opened = filename ? await _tryOpenEditor(filename, type, res) : false;
+      if (!opened) _showDownloadCard(res, type);
     } else {
-      outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-state-title">Generation Failed</div><div class="empty-state-desc">${res.error || 'Unknown error'}</div></div>`;
+      _showError(res.error || 'Generation failed');
       showToast(res.error || 'Generation failed', 'error');
     }
   } catch(e) {
-    outputArea.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="empty-state-title">Error</div><div class="empty-state-desc">${e.message}</div></div>`;
+    _showError(e.message);
     showToast('Error: ' + e.message, 'error');
   }
   btn.disabled = false;
   btn.innerHTML = originalHTML;
+}
+
+// ── OnlyOffice editor ──────────────────────────────────────────────────────
+
+let _ooEditor = null;
+
+async function _tryOpenEditor(filename, docType, genRes) {
+  try {
+    const cfg = await apiFetch(`/api/onlyoffice/editor-config?filename=${encodeURIComponent(filename)}`);
+    if (!cfg.success) {
+      console.warn('[OnlyOffice] editor-config failed:', cfg.error);
+      return false;
+    }
+
+    const outputArea = document.getElementById('doc-output-area');
+
+    if (_ooEditor) {
+      try { _ooEditor.destroyEditor(); } catch(e) {}
+      _ooEditor = null;
+    }
+
+    // Show spinner while script loads
+    outputArea.classList.add('editor-active');
+    outputArea.innerHTML = '<div class="oo-editor-wrap" style="display:flex;align-items:center;justify-content:center;">'
+      + '<div style="text-align:center;color:var(--text-muted);">'
+      + '<div class="spinner" style="width:28px;height:28px;border-width:3px;margin:0 auto 12px;"></div>'
+      + '<div style="font-size:12px;">Loading editor…</div></div></div>';
+
+    await _loadOOScript(cfg.api_script);
+
+    if (typeof DocsAPI === 'undefined') {
+      throw new Error('DocsAPI not loaded — check ONLYOFFICE_DOCS_URL is reachable');
+    }
+
+    // Replace spinner with the real editor container
+    outputArea.innerHTML = '<div class="oo-editor-wrap"><div id="onlyoffice-placeholder"></div></div>';
+    _ooEditor = new DocsAPI.DocEditor('onlyoffice-placeholder', cfg.config);
+    _showEditorHeader(cfg.filename || filename, genRes.web_path);
+    return true;
+  } catch(err) {
+    console.error('[OnlyOffice] Editor failed to load:', err);
+    return false;
+  }
+}
+
+function _loadOOScript(src) {
+  return new Promise((resolve, reject) => {
+    const old = document.getElementById('oo-api-script');
+    if (old) old.remove();
+    const s = document.createElement('script');
+    s.id = 'oo-api-script';
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Failed to load OnlyOffice API script'));
+    document.head.appendChild(s);
+  });
+}
+
+function _showEditorHeader(filename, webPath) {
+  document.getElementById('output-header').style.display = 'none';
+  const hdr = document.getElementById('oo-editor-header');
+  document.getElementById('oo-editor-filename').textContent = filename;
+  const dlBtn = document.getElementById('oo-download-btn');
+  dlBtn.href = webPath || '#';
+  dlBtn.download = filename;
+  dlBtn.style.display = '';
+  hdr.style.display = '';
+}
+
+function _hideEditorHeader() {
+  document.getElementById('oo-editor-header').style.display = 'none';
+  document.getElementById('output-header').style.display = '';
+}
+
+// ── Fallback download card ─────────────────────────────────────────────────
+
+function _showDownloadCard(res, type) {
+  const icons = {docx:'<svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#2563eb" stroke-width="1.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>', pptx:'<svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#d97706" stroke-width="1.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>', xlsx:'<svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#16a34a" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>'};
+  const outputArea = document.getElementById('doc-output-area');
+  outputArea.classList.remove('editor-active');
+  outputArea.innerHTML = `
+    <div class="doc-ready-card">
+      <div class="doc-ready-icon">${icons[type] || icons.docx}</div>
+      <div class="doc-ready-name">${res.filename || 'Document Ready'}</div>
+      <div class="doc-ready-meta">${res.file_size || ''} &middot; ${type.toUpperCase()}</div>
+      <div class="doc-ready-actions">
+        <a href="${res.web_path}" download class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download ${type.toUpperCase()}
+        </a>
+      </div>
+      ${res.outline ? `<div style="margin-top:24px;width:100%;max-width:540px;text-align:left;padding:16px;background:var(--surface-2);border-radius:var(--r);border:1px solid var(--border);"><div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:10px;">Document Outline</div><div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">${res.outline.replace(/\n/g,'<br>')}</div></div>` : ''}
+    </div>`;
+}
+
+function _showError(msg) {
+  const outputArea = document.getElementById('doc-output-area');
+  outputArea.classList.remove('editor-active');
+  _hideEditorHeader();
+  outputArea.innerHTML = `<div class="empty-state" style="margin:auto;"><div class="empty-state-icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-state-title">Generation Failed</div><div class="empty-state-desc">${msg}</div></div>`;
 }
 
 // Init

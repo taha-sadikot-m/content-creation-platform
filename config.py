@@ -26,6 +26,11 @@ class Config:
     REPLICATE_API_TOKEN = os.getenv("REPLICATE_API_TOKEN", "")
     HF_TOKEN = os.getenv("HF_TOKEN", "")
 
+    # OnlyOffice Document Editor
+    ONLYOFFICE_DOCS_URL = os.getenv("ONLYOFFICE_DOCS_URL", "")    # e.g. http://localhost:8080
+    ONLYOFFICE_JWT_SECRET = os.getenv("ONLYOFFICE_JWT_SECRET", "") # JWT secret from OnlyOffice config
+    ONLYOFFICE_APP_URL = os.getenv("ONLYOFFICE_APP_URL", "")       # Public URL of this Flask app
+
     # Models
     GEMINI_MODEL = "gemini-2.5-flash"
     IMAGEN_MODEL = "imagen-3.0-generate-002"

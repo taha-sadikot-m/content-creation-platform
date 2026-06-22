@@ -973,6 +973,63 @@ def api_documents_generate():
         return jsonify({"success": False, "error": str(e)})
 
 
+
+@app.route("/api/documents/library")
+def api_documents_library():
+    from datetime import datetime as _dt
+
+    db_items = get_library(content_type="document", limit=200)
+    seen = set()
+    results = []
+
+    for item in db_items:
+        fp = item.get("file_path") or ""
+        if not fp:
+            continue
+        fname = os.path.basename(fp)
+        ext = os.path.splitext(fname)[1].lower().lstrip(".")
+        if ext not in ("docx", "pptx", "xlsx"):
+            continue
+        fs = _oo_resolve_path(fname)
+        if not fs:
+            continue
+        seen.add(fname)
+        results.append({
+            "id": item.get("id"),
+            "filename": fname,
+            "web_path": fp,
+            "title": item.get("title") or fname,
+            "sub_type": (item.get("sub_type") or "").replace("_", " "),
+            "ext": ext,
+            "size_kb": round(os.path.getsize(fs) / 1024, 1),
+            "created_at": item.get("created_at") or "",
+        })
+
+    for fname in sorted(os.listdir(str(config.EXPORT_DIR)), reverse=True):
+        if fname in seen:
+            continue
+        ext = os.path.splitext(fname)[1].lower().lstrip(".")
+        if ext not in ("docx", "pptx", "xlsx"):
+            continue
+        fs = str(config.EXPORT_DIR / fname)
+        if not os.path.isfile(fs):
+            continue
+        mtime = os.path.getmtime(fs)
+        results.append({
+            "id": None,
+            "filename": fname,
+            "web_path": f"/static/uploads/exports/{fname}",
+            "title": fname,
+            "sub_type": "",
+            "ext": ext,
+            "size_kb": round(os.path.getsize(fs) / 1024, 1),
+            "created_at": _dt.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M"),
+        })
+
+    results.sort(key=lambda x: x["created_at"], reverse=True)
+    return jsonify({"success": True, "docs": results, "total": len(results)})
+
+
 # ─────────────────────── API: VIDEO ───────────────────────────────────────────
 
 @app.route("/api/video/generate-script", methods=["POST"])
@@ -1685,6 +1742,118 @@ def api_delete_content(item_id):
 
 
 # ─────────────────────── FILE SERVING ─────────────────────────────────────────
+
+# ─────────────────── API: ONLYOFFICE ───────────────────────────────────
+
+def _oo_resolve_path(filename):
+    # Search EXPORT_DIR first (generated docs), then DOC_DIR (uploaded brand docs)
+    safe = os.path.basename(filename)
+    for d in (config.EXPORT_DIR, config.DOC_DIR):
+        p = d / safe
+        if p.is_file():
+            return str(p)
+    return None
+
+
+@app.route("/api/onlyoffice/editor-config")
+def api_onlyoffice_editor_config():
+    import hashlib
+    filename = request.args.get("filename", "")
+    if not filename:
+        return jsonify({"success": False, "error": "filename required"})
+
+    docs_url   = (config.ONLYOFFICE_DOCS_URL  or "").rstrip("/")
+    jwt_secret =  config.ONLYOFFICE_JWT_SECRET or ""
+
+    # app_url is the public URL of this Flask app that OnlyOffice server can reach.
+    # If not set in .env, fall back to the current request's host (works for local dev).
+    cfg_app_url = (config.ONLYOFFICE_APP_URL or "").rstrip("/")
+    app_url = cfg_app_url or request.host_url.rstrip("/")
+
+    if not docs_url:
+        return jsonify({"success": False, "error": "OnlyOffice not configured"})
+
+    fs_path = _oo_resolve_path(filename)
+    if not fs_path:
+        return jsonify({"success": False, "error": f"File not found: {os.path.basename(filename)}"})
+
+    safe = os.path.basename(fs_path)
+    ext  = os.path.splitext(safe)[1].lower().lstrip(".")
+    doc_type_map = {"docx": "word", "doc": "word", "pptx": "slide", "ppt": "slide", "xlsx": "cell", "xls": "cell"}
+    document_type = doc_type_map.get(ext, "word")
+
+    mtime   = str(int(os.path.getmtime(fs_path)))
+    doc_key = hashlib.md5(f"{safe}_{mtime}".encode()).hexdigest()[:20]
+
+    editor_config = {
+        "document": {
+            "fileType": ext,
+            "key":      doc_key,
+            "title":    safe,
+            "url":      f"{app_url}/api/onlyoffice/file/{safe}",
+        },
+        "documentType": document_type,
+        "editorConfig": {
+            "callbackUrl": f"{app_url}/api/onlyoffice/callback/{safe}",
+            "mode": "edit",
+            "user": {"id": "sc-user", "name": "User"},
+            "customization": {
+                "autosave": True, "forcesave": False,
+                "compactHeader": True, "toolbarNoTabs": False,
+                "hideRightMenu": False, "hideRulers": False,
+            },
+        },
+    }
+
+    if jwt_secret:
+        try:
+            import jwt as _jwt
+            token = _jwt.encode(editor_config, jwt_secret, algorithm="HS256")
+            editor_config["token"] = token
+        except Exception as jwt_exc:
+            app.logger.warning(f"[onlyoffice] JWT signing failed: {jwt_exc}")
+
+    return jsonify({
+        "success": True, "config": editor_config,
+        "api_script": f"{docs_url}/web-apps/apps/api/documents/api.js",
+        "filename": safe,
+    })
+
+
+@app.route("/api/onlyoffice/file/<filename>")
+def api_onlyoffice_file(filename):
+    fs_path = _oo_resolve_path(filename)
+    if not fs_path:
+        return jsonify({"error": "not found"}), 404
+    return send_file(fs_path, as_attachment=False)
+
+
+@app.route("/api/onlyoffice/callback/<filename>", methods=["POST"])
+def api_onlyoffice_callback(filename):
+    import urllib.request as _urllib
+    fs_path = _oo_resolve_path(filename)
+    if not fs_path:
+        return jsonify({"error": 0})
+
+    data   = request.get_json(force=True, silent=True) or {}
+    status = data.get("status", 0)
+
+    if status in (2, 6):
+        download_url = data.get("url", "")
+        if download_url:
+            try:
+                with _urllib.urlopen(download_url, timeout=30) as resp:
+                    updated_bytes = resp.read()
+                with open(fs_path, "wb") as fout:
+                    fout.write(updated_bytes)
+                app.logger.info(f"[onlyoffice] saved {os.path.basename(fs_path)} ({len(updated_bytes):,} bytes)")
+            except Exception as save_exc:
+                app.logger.error(f"[onlyoffice] callback error for {filename}: {save_exc}")
+                return jsonify({"error": 1}), 200
+
+    return jsonify({"error": 0})
+
+
 
 @app.route("/download/<path:filepath>")
 def download_file(filepath):
