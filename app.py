@@ -1639,6 +1639,59 @@ def api_video_auto_prompt():
         return jsonify({"success": False, "error": str(e)})
 
 
+@app.route("/api/videos/library")
+def api_videos_library():
+    from datetime import datetime as _dt
+    seen = set()
+    results = []
+
+    # DB items first (have metadata like script snippet as title)
+    try:
+        db_items = get_library(content_type="video", limit=200)
+        for item in db_items:
+            fp = item.get("file_path") or ""
+            fname = os.path.basename(fp)
+            if not fname.lower().endswith(".mp4"):
+                continue
+            fs = str(config.VIDEO_DIR / fname)
+            if not os.path.isfile(fs):
+                continue
+            seen.add(fname)
+            results.append({
+                "filename": fname,
+                "web_path": f"/static/uploads/videos/{fname}",
+                "title": (item.get("title") or fname)[:80],
+                "size_mb": round(os.path.getsize(fs) / (1024 * 1024), 1),
+                "created_at": item.get("created_at") or "",
+            })
+    except Exception:
+        pass
+
+    # Filesystem scan for any videos not in DB
+    try:
+        for fname in sorted(os.listdir(str(config.VIDEO_DIR)), reverse=True):
+            if fname in seen:
+                continue
+            if not fname.lower().endswith(".mp4"):
+                continue
+            fs = str(config.VIDEO_DIR / fname)
+            if not os.path.isfile(fs):
+                continue
+            mtime = os.path.getmtime(fs)
+            results.append({
+                "filename": fname,
+                "web_path": f"/static/uploads/videos/{fname}",
+                "title": fname,
+                "size_mb": round(os.path.getsize(fs) / (1024 * 1024), 1),
+                "created_at": _dt.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M"),
+            })
+    except Exception:
+        pass
+
+    results.sort(key=lambda x: x["created_at"], reverse=True)
+    return jsonify({"success": True, "videos": results, "total": len(results)})
+
+
 @app.route("/api/repurpose/save", methods=["POST"])
 def api_repurpose_save():
     data = request.get_json(force=True, silent=True) or {}
@@ -1721,6 +1774,23 @@ def api_library():
         return jsonify({"success": True, "items": items})
     except Exception as e:
         return jsonify({"success": False, "error": str(e), "items": []})
+
+
+@app.route("/api/library/<int:item_id>", methods=["GET"])
+def api_get_library_item(item_id):
+    try:
+        from database.db import get_db
+        conn = get_db()
+        row = conn.execute(
+            "SELECT * FROM content_items WHERE id=?", (item_id,)
+        ).fetchone()
+        conn.close()
+        if not row:
+            return jsonify({"success": False, "error": "Not found"}), 404
+        item = dict(row)
+        return jsonify({"success": True, "item": item})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
 
 @app.route("/api/library/<int:item_id>/favourite", methods=["POST"])
@@ -1894,14 +1964,8 @@ def handle_exception(e):
     app.logger.error(f"Unhandled exception: {traceback.format_exc()}")
     if request.path.startswith("/api/"):
         return jsonify({"success": False, "error": str(e)}), 500
-    raise e
+    return jsonify({"success": False, "error": "Internal server error"}), 500
 
 
 if __name__ == "__main__":
-    print("""
-╔══════════════════════════════════════════════════════════╗
-║          SuiteContent — AI Content Platform              ║
-║          Running at http://localhost:5000                 ║
-╚══════════════════════════════════════════════════════════╝
-    """)
     app.run(debug=config.DEBUG, host="0.0.0.0", port=5000)

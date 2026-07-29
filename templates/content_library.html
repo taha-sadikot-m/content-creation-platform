@@ -4,7 +4,190 @@
 
 {% block extra_css %}
 <style>
-.lib-stat-icon svg { width: 18px; height: 18px; }
+/* Stats bar */
+.cl-stats { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px; }
+.cl-stat  { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl,14px);
+            padding:14px 16px; cursor:pointer; transition:border-color .18s, box-shadow .18s; }
+.cl-stat:hover, .cl-stat.active { border-color:var(--primary); box-shadow:0 0 0 2px rgba(209,80,0,.12); }
+.cl-stat-val  { font-size:22px; font-weight:800; color:var(--text-primary); }
+.cl-stat-lbl  { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+/* Filter bar */
+.cl-filters { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl,14px);
+              padding:14px 18px; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+
+/* Section headers */
+.cl-section-hdr { display:flex; align-items:center; gap:8px; margin:24px 0 10px; }
+.cl-section-hdr:first-child { margin-top:0; }
+.cl-section-title { font-size:13px; font-weight:700; color:var(--text-primary); }
+.cl-section-count { font-size:11px; font-weight:700; color:var(--text-muted); background:var(--surface-2);
+                    border:1px solid var(--border); border-radius:99px; padding:1px 8px; }
+
+/* Cards grid */
+.cl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; margin-bottom:8px; }
+
+/* Individual card */
+.cl-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl,14px);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .18s, box-shadow .18s, transform .18s;
+  display: flex;
+  flex-direction: column;
+}
+.cl-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 16px rgba(0,0,0,.08);
+  transform: translateY(-2px);
+}
+.cl-card.cl-selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+
+/* Media area */
+.cl-media {
+  position: relative;
+  height: 130px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cl-media img, .cl-media video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.cl-media-snippet {
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  text-align: left;
+  align-self: flex-start;
+  width: 100%;
+}
+.cl-view-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,.38);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .18s;
+}
+.cl-card:hover .cl-view-overlay { opacity: 1; }
+.cl-view-pill {
+  padding: 6px 14px;
+  background: rgba(255,255,255,.92);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex; align-items: center; gap: 5px;
+}
+
+/* Card body */
+.cl-card-body { padding: 10px 12px 4px; flex: 1; }
+.cl-card-badge { font-size: 10px; font-weight: 700; text-transform: uppercase;
+                  letter-spacing: .05em; color: var(--text-muted); margin-bottom: 3px; }
+.cl-card-title { font-size: 12px; font-weight: 700; color: var(--text-primary);
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-card-date  { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+/* Card footer */
+.cl-card-footer {
+  display: flex; gap: 2px; align-items: center;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+.cl-icon-btn {
+  width: 28px; height: 28px; border-radius: var(--r); border: none; background: none;
+  cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center;
+  transition: background .15s, color .15s;
+}
+.cl-icon-btn:hover { background: var(--surface-2); color: var(--text-primary); }
+.cl-icon-btn.fav-active { color: #f59e0b; }
+.cl-icon-btn.danger:hover { background: #fef2f2; color: #ef4444; }
+
+/* Preview drawer */
+.cl-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  z-index: 900; opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.cl-overlay.open { opacity: 1; pointer-events: all; }
+.cl-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 520px; max-width: 95vw;
+  background: var(--surface); border-left: 1px solid var(--border);
+  z-index: 901; display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform .28s cubic-bezier(.4,0,.2,1);
+  box-shadow: -8px 0 32px rgba(0,0,0,.12);
+}
+.cl-drawer.open { transform: translateX(0); }
+.cl-drawer-hdr {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.cl-drawer-hdr-info { flex: 1; min-width: 0; }
+.cl-drawer-badge {
+  display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; padding: 2px 8px; border-radius: 99px;
+  background: rgba(209,80,0,.1); color: var(--primary); margin-bottom: 4px;
+}
+.cl-drawer-title { font-size: 15px; font-weight: 800; color: var(--text-primary);
+                    line-height: 1.3; margin-bottom: 2px; }
+.cl-drawer-meta  { font-size: 11px; color: var(--text-muted); }
+.cl-drawer-close {
+  width: 32px; height: 32px; border-radius: var(--r); border: 1px solid var(--border);
+  background: var(--surface-2); cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; color: var(--text-muted);
+  transition: background .15s;
+}
+.cl-drawer-close:hover { background: var(--border); color: var(--text-primary); }
+.cl-drawer-actions {
+  display: flex; gap: 8px; padding: 10px 20px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap;
+}
+.cl-drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+
+/* Text preview */
+.cl-text-block { margin-bottom: 18px; }
+.cl-text-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+                  letter-spacing: .08em; color: var(--text-muted); margin-bottom: 6px; }
+.cl-text-content {
+  font-size: 13px; line-height: 1.75; color: var(--text-primary);
+  white-space: pre-wrap; word-break: break-word;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px 14px;
+}
+.cl-hashtags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cl-hashtag  { font-size: 11px; font-weight: 600; color: var(--primary);
+                background: rgba(209,80,0,.1); border-radius: 99px; padding: 2px 10px; }
+.cl-img-full { width: 100%; border-radius: var(--r); display: block; }
+.cl-video-player { width: 100%; border-radius: var(--r); background: #000; display: block; }
+.cl-doc-info {
+  display: flex; gap: 14px; align-items: center;
+  padding: 20px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 16px;
+}
+.cl-doc-icon {
+  width: 52px; height: 64px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; flex-shrink: 0;
+}
+.cl-doc-icon.word  { background: #dbeafe; color: #1d4ed8; }
+.cl-doc-icon.slide { background: #fce7f3; color: #be185d; }
+.cl-doc-icon.cell  { background: #dcfce7; color: #15803d; }
+
+/* Bulk bar */
+.cl-bulk-bar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px; background: rgba(209,80,0,.08);
+  border: 1px solid var(--primary); border-radius: var(--r); margin-bottom: 16px;
+}
 </style>
 {% endblock %}
 
@@ -13,7 +196,7 @@
   <div class="page-header-top">
     <div>
       <div class="page-title">Content Library</div>
-      <div class="page-subtitle">All your generated content — filter, search, download, and repurpose.</div>
+      <div class="page-subtitle">All your generated content &mdash; click any card to preview.</div>
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-ghost btn-sm" id="select-btn" onclick="toggleSelectMode()">Select</button>
@@ -25,103 +208,68 @@
   </div>
 </div>
 
-<!-- Stats Bar -->
-<div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px;">
-
-  <div class="stat-card" style="padding:14px 16px;cursor:pointer;" onclick="filterByType('text')" id="stat-text">
-    <div class="stat-icon"><div class="card-icon icon-accent" style="width:28px;height:28px;">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-    </div></div>
-    <div class="stat-value" style="font-size:20px;">{{ stats.get('text', 0) }}</div>
-    <div class="stat-label">Text</div>
-  </div>
-
-  <div class="stat-card" style="padding:14px 16px;cursor:pointer;" onclick="filterByType('image')" id="stat-image">
-    <div class="stat-icon"><div class="card-icon icon-purple" style="width:28px;height:28px;">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-    </div></div>
-    <div class="stat-value" style="font-size:20px;">{{ stats.get('image', 0) }}</div>
-    <div class="stat-label">Images</div>
-  </div>
-
-  <div class="stat-card" style="padding:14px 16px;cursor:pointer;" onclick="filterByType('carousel')" id="stat-carousel">
-    <div class="stat-icon"><div class="card-icon icon-green" style="width:28px;height:28px;">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/><path d="M12 3v4"/></svg>
-    </div></div>
-    <div class="stat-value" style="font-size:20px;">{{ stats.get('carousel', 0) }}</div>
-    <div class="stat-label">Carousels</div>
-  </div>
-
-  <div class="stat-card" style="padding:14px 16px;cursor:pointer;" onclick="filterByType('document')" id="stat-document">
-    <div class="stat-icon"><div class="card-icon icon-orange" style="width:28px;height:28px;">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-    </div></div>
-    <div class="stat-value" style="font-size:20px;">{{ stats.get('document', 0) }}</div>
-    <div class="stat-label">Documents</div>
-  </div>
-
-  <div class="stat-card" style="padding:14px 16px;cursor:pointer;" onclick="filterByType('video')" id="stat-video">
-    <div class="stat-icon"><div class="card-icon icon-pink" style="width:28px;height:28px;">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-    </div></div>
-    <div class="stat-value" style="font-size:20px;">{{ stats.get('video', 0) }}</div>
-    <div class="stat-label">Videos</div>
-  </div>
-
-</div>
-
-<!-- Filters -->
-<div class="card" style="margin-bottom:20px;">
-  <div class="card-body" style="padding:14px 20px;">
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
-      <div class="input-group" style="flex:1;min-width:200px;position:relative;">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;">
-          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-        </svg>
-        <input type="text" class="input" id="search-input" placeholder="Search content..." style="padding-left:36px;" oninput="filterLibrary()">
-      </div>
-
-      <div class="format-pill-group" id="type-filter">
-        <button class="format-pill active" data-val="" onclick="selectPill(this,'typefilter');filterLibrary()">All</button>
-        <button class="format-pill" data-val="text" onclick="selectPill(this,'typefilter');filterLibrary()">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:3px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Text
-        </button>
-        <button class="format-pill" data-val="image" onclick="selectPill(this,'typefilter');filterLibrary()">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:3px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Images
-        </button>
-        <button class="format-pill" data-val="carousel" onclick="selectPill(this,'typefilter');filterLibrary()">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:3px;"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/><path d="M12 3v4"/></svg>Carousels
-        </button>
-        <button class="format-pill" data-val="document" onclick="selectPill(this,'typefilter');filterLibrary()">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:3px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Docs
-        </button>
-        <button class="format-pill" data-val="video" onclick="selectPill(this,'typefilter');filterLibrary()">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:3px;"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Videos
-        </button>
-        <button class="format-pill" data-val="favourite" onclick="selectPill(this,'typefilter');filterLibrary()">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:3px;"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>Saved
-        </button>
-      </div>
-
-      <select class="input" id="sort-select" style="width:auto;" onchange="filterLibrary()">
-        <option value="newest">Newest First</option>
-        <option value="oldest">Oldest First</option>
-        <option value="type">By Type</option>
-      </select>
+<!-- Stats -->
+<div class="cl-stats">
+  <div class="cl-stat active" id="stat-all" onclick="filterByType('',this)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+      <div class="card-icon icon-accent" style="width:26px;height:26px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
     </div>
+    <div class="cl-stat-val">{{ (stats.get('text',0) + stats.get('image',0) + stats.get('carousel',0) + stats.get('document',0) + stats.get('video',0)) }}</div>
+    <div class="cl-stat-lbl">All Content</div>
+  </div>
+  <div class="cl-stat" id="stat-text" onclick="filterByType('text',this)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><div class="card-icon icon-accent" style="width:26px;height:26px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div></div>
+    <div class="cl-stat-val">{{ stats.get('text', 0) }}</div>
+    <div class="cl-stat-lbl">Text</div>
+  </div>
+  <div class="cl-stat" id="stat-image" onclick="filterByType('image',this)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><div class="card-icon icon-purple" style="width:26px;height:26px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+    <div class="cl-stat-val">{{ stats.get('image', 0) }}</div>
+    <div class="cl-stat-lbl">Images</div>
+  </div>
+  <div class="cl-stat" id="stat-document" onclick="filterByType('document',this)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><div class="card-icon icon-orange" style="width:26px;height:26px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div></div>
+    <div class="cl-stat-val">{{ stats.get('document', 0) }}</div>
+    <div class="cl-stat-lbl">Documents</div>
+  </div>
+  <div class="cl-stat" id="stat-video" onclick="filterByType('video',this)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><div class="card-icon icon-pink" style="width:26px;height:26px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div></div>
+    <div class="cl-stat-val">{{ stats.get('video', 0) }}</div>
+    <div class="cl-stat-lbl">Videos</div>
   </div>
 </div>
 
-<!-- Bulk Actions -->
-<div id="bulk-bar" class="hidden" style="margin-bottom:16px;padding:12px 16px;background:var(--accent-light);border-radius:var(--r);display:flex;align-items:center;gap:12px;">
-  <span id="selection-count" class="badge badge-accent">0 selected</span>
-  <button class="btn btn-danger btn-sm" onclick="deleteSelected()">Delete Selected</button>
+<!-- Filter bar -->
+<div class="cl-filters">
+  <div style="flex:1;min-width:180px;position:relative;">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" class="input" id="search-input" placeholder="Search by title..." style="padding-left:34px;" oninput="filterLibrary()">
+  </div>
+  <div class="format-pill-group" id="type-filter">
+    <button class="format-pill active" data-val="" onclick="selectPill(this,'tf');filterLibrary()">All</button>
+    <button class="format-pill" data-val="text" onclick="selectPill(this,'tf');filterLibrary()">Text</button>
+    <button class="format-pill" data-val="image" onclick="selectPill(this,'tf');filterLibrary()">Images</button>
+    <button class="format-pill" data-val="document" onclick="selectPill(this,'tf');filterLibrary()">Docs</button>
+    <button class="format-pill" data-val="video" onclick="selectPill(this,'tf');filterLibrary()">Videos</button>
+    <button class="format-pill" data-val="favourite" onclick="selectPill(this,'tf');filterLibrary()">
+      <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none" style="vertical-align:-1px;color:#f59e0b;"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Saved
+    </button>
+  </div>
+  <select class="input" id="sort-select" style="width:auto;min-width:130px;" onchange="filterLibrary()">
+    <option value="newest">Newest First</option>
+    <option value="oldest">Oldest First</option>
+  </select>
+</div>
+
+<!-- Bulk bar -->
+<div id="bulk-bar" class="cl-bulk-bar" style="display:none;">
+  <span id="selection-count" style="font-size:12px;font-weight:700;">0 selected</span>
+  <button class="btn btn-sm" style="background:#ef4444;color:#fff;border:none;" onclick="deleteSelected()">Delete Selected</button>
   <button class="btn btn-ghost btn-sm" onclick="toggleSelectMode()">Cancel</button>
 </div>
 
 {% if items %}
-
-{# Group items by content_type #}
 {% set types = [
   ('text',     'Text Content',  'icon-accent'),
   ('image',    'Images',        'icon-purple'),
@@ -129,161 +277,202 @@
   ('document', 'Documents',     'icon-orange'),
   ('video',    'Videos',        'icon-pink'),
 ] %}
+<div id="library-container">
+{% for type_key, type_label, type_class in types %}
+{% set section_items = items | selectattr('content_type', 'equalto', type_key) | list %}
+{% if section_items %}
+<div class="cl-section" id="section-{{ type_key }}" data-section="{{ type_key }}">
+  <div class="cl-section-hdr">
+    <div class="card-icon {{ type_class }}" style="width:24px;height:24px;">
+      {% if type_key == 'text' %}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      {% elif type_key == 'image' %}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      {% elif type_key == 'carousel' %}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8M12 3v4"/></svg>
+      {% elif type_key == 'document' %}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      {% elif type_key == 'video' %}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      {% endif %}
+    </div>
+    <div class="cl-section-title">{{ type_label }}</div>
+    <div class="cl-section-count">{{ section_items | length }}</div>
+  </div>
+  <div class="cl-grid" id="grid-{{ type_key }}">
+  {% for item in section_items %}
+  <div class="cl-card" id="card-{{ item.id }}"
+    data-id="{{ item.id }}" data-type="{{ item.content_type }}"
+    data-fav="{{ '1' if item.is_favourite else '0' }}"
+    data-title="{{ (item.title or '') | lower }}"
+    data-created="{{ item.created_at or '' }}"
+    onclick="openPreview({{ item.id }}, event)">
 
-<!-- Sectioned library -->
-<div id="library-grid">
-
-  {% for type_key, type_label, type_class in types %}
-  {% set section_items = items | selectattr('content_type', 'equalto', type_key) | list %}
-  {% if section_items %}
-  <div class="lib-section" id="section-{{ type_key }}" data-section="{{ type_key }}">
-    <div class="lib-section-header">
-      <div class="card-icon {{ type_class }}" style="width:26px;height:26px;">
-        {% if type_key == 'text' %}
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        {% elif type_key == 'image' %}
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        {% elif type_key == 'carousel' %}
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/><path d="M12 3v4"/></svg>
-        {% elif type_key == 'document' %}
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        {% elif type_key == 'video' %}
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-        {% endif %}
-      </div>
-      <div class="lib-section-title">{{ type_label }}</div>
-      <div class="lib-section-count">{{ section_items | length }}</div>
+    <div class="cl-card-select" style="display:none;position:absolute;top:8px;left:8px;z-index:5;">
+      <input type="checkbox" onclick="event.stopPropagation()" onchange="updateSelection()" class="item-checkbox" data-id="{{ item.id }}">
     </div>
 
-    <div class="library-grid" id="grid-{{ type_key }}">
-      {% for item in section_items %}
-      <div class="library-card fade-in" data-type="{{ item.content_type }}" data-id="{{ item.id }}" data-fav="{{ '1' if item.is_favourite else '0' }}" data-title="{{ (item.title or '') | lower }}">
-        <div class="library-card-select hidden">
-          <input type="checkbox" onchange="updateSelection()" class="item-checkbox" data-id="{{ item.id }}">
+    <!-- Media -->
+    <div class="cl-media" style="background:
+      {% if item.content_type == 'text' %}rgba(209,80,0,.06)
+      {% elif item.content_type == 'image' %}#f0f0f0
+      {% elif item.content_type == 'video' %}#0f0f0f
+      {% else %}var(--surface-2){% endif %};">
+
+      {% if item.content_type == 'image' and item.file_path %}
+        <img src="{{ item.file_path }}" alt="{{ item.title or '' }}" loading="lazy">
+      {% elif item.content_type == 'video' and item.file_path %}
+        <video src="{{ item.file_path }}" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>
+      {% elif item.content_type == 'text' %}
+        <div class="cl-media-snippet">{{ (item.title or '') }}</div>
+      {% elif item.content_type == 'document' %}
+        {% set ext = (item.file_path or '').rsplit('.',1)[-1].lower() if item.file_path else 'doc' %}
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:44px;height:56px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
+            {% if ext == 'pptx' or ext == 'ppt' %}background:#fce7f3;color:#be185d;
+            {% elif ext == 'xlsx' or ext == 'xls' %}background:#dcfce7;color:#15803d;
+            {% else %}background:#dbeafe;color:#1d4ed8;{% endif %}">{{ ext | upper }}</div>
+          <div style="font-size:10px;color:var(--text-muted);font-weight:600;text-align:center;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ (item.file_path or '').rsplit('/',1)[-1] if item.file_path else 'Document' }}</div>
         </div>
-        <div class="library-card-media" style="background:
-          {% if item.content_type == 'text' %}var(--accent-light)
-          {% elif item.content_type == 'image' %}var(--purple-light)
-          {% elif item.content_type == 'carousel' %}var(--green-light)
-          {% elif item.content_type == 'document' %}var(--orange-light)
-          {% elif item.content_type == 'video' %}var(--pink-light)
-          {% else %}var(--surface-2){% endif %};">
-          {% if item.thumbnail_path %}
-            <img src="{{ item.thumbnail_path }}" alt="" style="width:100%;height:100%;object-fit:cover;">
-          {% else %}
-            {% if item.content_type == 'text' %}<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            {% elif item.content_type == 'image' %}<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            {% elif item.content_type == 'carousel' %}<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8"/><path d="M12 3v4"/></svg>
-            {% elif item.content_type == 'document' %}<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            {% elif item.content_type == 'video' %}<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-            {% else %}<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>{% endif %}
-          {% endif %}
+      {% elif item.content_type == 'carousel' %}
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.5;">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8M12 3v4"/></svg>
+          <div style="font-size:10px;font-weight:600;color:var(--text-muted);">Carousel</div>
         </div>
-        <div class="library-card-body">
-          <div class="library-card-type">
-            {% if item.sub_type %}
-            <span class="badge badge-secondary" style="font-size:10px;">{{ item.sub_type | replace('_',' ') }}</span>
-            {% endif %}
-          </div>
-          <div class="library-card-title">{{ item.title or 'Untitled' }}</div>
-          <div class="library-card-date">{{ item.created_at[:10] }}</div>
-        </div>
-        <div class="library-card-footer">
-          {% if item.file_path %}
-          <a href="{{ item.file_path }}" class="btn btn-ghost btn-icon-sm" download title="Download">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </a>
-          {% endif %}
-          <button class="btn btn-ghost btn-icon-sm" onclick="repurposeItem({{ item.id }})" title="Repurpose">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-          </button>
-          <button class="btn btn-ghost btn-icon-sm library-card-fav {{ 'active' if item.is_favourite else '' }}" onclick="toggleFav({{ item.id }}, this)" title="{{ 'Unfavourite' if item.is_favourite else 'Favourite' }}">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="{{ 'currentColor' if item.is_favourite else 'none' }}" stroke="currentColor" stroke-width="2">
-              <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
-            </svg>
-          </button>
-          <button class="btn btn-ghost btn-icon-sm" style="color:var(--danger);margin-left:auto;" onclick="deleteItem({{ item.id }}, this)" title="Delete">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-          </button>
+      {% else %}
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.35;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      {% endif %}
+
+      <div class="cl-view-overlay">
+        <div class="cl-view-pill">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          View
         </div>
       </div>
-      {% endfor %}
+    </div>
+
+    <div class="cl-card-body">
+      {% if item.sub_type %}
+      <div class="cl-card-badge">{{ item.sub_type | replace('_', ' ') }}</div>
+      {% endif %}
+      <div class="cl-card-title" title="{{ item.title or 'Untitled' }}">{{ item.title or 'Untitled' }}</div>
+      <div class="cl-card-date">{{ item.created_at[:10] if item.created_at else '' }}</div>
+    </div>
+
+    <div class="cl-card-footer" onclick="event.stopPropagation()">
+      {% if item.file_path %}
+      <a href="{{ item.file_path }}" class="cl-icon-btn" download title="Download" onclick="event.stopPropagation()">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </a>
+      {% endif %}
+      <button class="cl-icon-btn" onclick="repurposeItem({{ item.id }})" title="Repurpose">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+      <button class="cl-icon-btn {{ 'fav-active' if item.is_favourite else '' }}" id="fav-{{ item.id }}" onclick="toggleFav({{ item.id }}, this)" title="Favourite">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="{{ 'currentColor' if item.is_favourite else 'none' }}" stroke="currentColor" stroke-width="2"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      </button>
+      <button class="cl-icon-btn danger" style="margin-left:auto;" onclick="deleteItem({{ item.id }}, this)" title="Delete">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
     </div>
   </div>
-  {% endif %}
   {% endfor %}
-
+  </div>
+</div>
+{% endif %}
+{% endfor %}
 </div>
 
 {% else %}
 <div class="empty-state" style="padding:80px 0;">
-  <div class="empty-state-icon">
-    <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-  </div>
+  <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
   <div class="empty-state-title">Library is empty</div>
   <div class="empty-state-desc">Start generating content to see it here.</div>
-  <a href="{{ url_for('text_content') }}" class="btn btn-primary" style="margin-top:16px;">Create First Content &#8594;</a>
+  <a href="{{ url_for('text_content') }}" class="btn btn-primary" style="margin-top:16px;">Create First Content &rarr;</a>
 </div>
 {% endif %}
 
-<!-- No search results -->
-<div id="no-results" class="hidden" style="text-align:center;padding:60px 0;">
-  <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.4;margin-bottom:14px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-  <div style="font-size:16px;font-weight:700;margin-bottom:8px;color:var(--text);">No results found</div>
-  <div style="font-size:13px;color:var(--text-muted);">Try a different search term or filter</div>
+<div id="no-results" style="display:none;text-align:center;padding:60px 0;">
+  <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.35;margin-bottom:12px;display:block;margin-left:auto;margin-right:auto;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+  <div style="font-size:15px;font-weight:700;margin-bottom:6px;">No results found</div>
+  <div style="font-size:12px;color:var(--text-muted);">Try a different search or filter</div>
 </div>
 
+<!-- Overlay + Drawer -->
+<div class="cl-overlay" id="cl-overlay" onclick="closePreview()"></div>
+<div class="cl-drawer" id="cl-drawer">
+  <div class="cl-drawer-hdr">
+    <div class="cl-drawer-hdr-info">
+      <div class="cl-drawer-badge" id="dr-badge">Content</div>
+      <div class="cl-drawer-title" id="dr-title">Loading...</div>
+      <div class="cl-drawer-meta"  id="dr-meta"></div>
+    </div>
+    <button class="cl-drawer-close" onclick="closePreview()">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="cl-drawer-actions" id="dr-actions"></div>
+  <div class="cl-drawer-body" id="dr-body">
+    <div style="display:flex;align-items:center;justify-content:center;height:200px;color:var(--text-muted);">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 let selectMode = false;
-let activeTypeFilter = '';
+let activeFilter = '';
 let selectedIds = new Set();
 
 function selectPill(el, group) {
   el.closest('.format-pill-group').querySelectorAll('.format-pill').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
-  if (group === 'typefilter') activeTypeFilter = el.dataset.val;
+  if (group === 'tf') activeFilter = el.dataset.val;
 }
 
-function filterByType(type) {
-  const pill = document.querySelector(`.format-pill[data-val="${type}"]`);
-  if (pill) { selectPill(pill, 'typefilter'); filterLibrary(); }
+function filterByType(type, statEl) {
+  activeFilter = type;
+  document.querySelectorAll('#type-filter .format-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.val === type);
+  });
+  document.querySelectorAll('.cl-stat').forEach(s => s.classList.remove('active'));
+  if (statEl) statEl.classList.add('active');
+  filterLibrary();
 }
 
 function filterLibrary() {
-  const query  = document.getElementById('search-input').value.toLowerCase();
-  const type   = activeTypeFilter;
-  const cards  = Array.from(document.querySelectorAll('.library-card[data-id]'));
-  let visible  = 0;
+  const q    = (document.getElementById('search-input').value || '').toLowerCase();
+  const type = activeFilter;
+  const sort = document.getElementById('sort-select').value;
 
-  cards.forEach(card => {
-    let matchType;
-    if (type === 'favourite') matchType = card.dataset.fav === '1';
-    else if (type === '') matchType = true;
-    else matchType = card.dataset.type === type;
+  document.querySelectorAll('.cl-grid').forEach(grid => {
+    const sorted = Array.from(grid.querySelectorAll('.cl-card')).sort((a, b) => {
+      if (sort === 'oldest') return (a.dataset.created || '').localeCompare(b.dataset.created || '');
+      return (b.dataset.created || '').localeCompare(a.dataset.created || '');
+    });
+    sorted.forEach(c => grid.appendChild(c));
+  });
 
-    const matchSearch = !query || card.dataset.title.includes(query);
+  let visible = 0;
+  document.querySelectorAll('.cl-card[data-id]').forEach(card => {
+    const matchType = type === 'favourite' ? card.dataset.fav === '1'
+                    : type === '' ? true
+                    : card.dataset.type === type;
+    const matchSearch = !q || (card.dataset.title || '').includes(q);
     const show = matchType && matchSearch;
     card.style.display = show ? '' : 'none';
     if (show) visible++;
   });
 
-  // Hide sections with no visible cards
-  document.querySelectorAll('.lib-section').forEach(sec => {
-    const hasVisible = Array.from(sec.querySelectorAll('.library-card[data-id]'))
-      .some(c => c.style.display !== 'none');
-    sec.style.display = hasVisible ? '' : 'none';
+  document.querySelectorAll('.cl-section').forEach(sec => {
+    const any = Array.from(sec.querySelectorAll('.cl-card')).some(c => c.style.display !== 'none');
+    sec.style.display = any ? '' : 'none';
   });
 
-  document.getElementById('no-results').classList.toggle('hidden', visible > 0);
+  document.getElementById('no-results').style.display = visible ? 'none' : 'block';
 }
 
 function toggleSelectMode() {
   selectMode = !selectMode;
-  document.querySelectorAll('.library-card-select').forEach(el => el.classList.toggle('hidden', !selectMode));
-  document.getElementById('bulk-bar').classList.toggle('hidden', !selectMode);
+  document.querySelectorAll('.cl-card-select').forEach(el => el.style.display = selectMode ? 'block' : 'none');
+  document.getElementById('bulk-bar').style.display = selectMode ? 'flex' : 'none';
   document.getElementById('select-btn').textContent = selectMode ? 'Cancel' : 'Select';
   if (!selectMode) {
     selectedIds.clear();
@@ -293,51 +482,225 @@ function toggleSelectMode() {
 
 function updateSelection() {
   selectedIds = new Set(Array.from(document.querySelectorAll('.item-checkbox:checked')).map(cb => cb.dataset.id));
-  document.getElementById('selection-count').textContent = `${selectedIds.size} selected`;
+  document.getElementById('selection-count').textContent = selectedIds.size + ' selected';
 }
 
 async function deleteItem(id, btn) {
   if (!confirm('Delete this item?')) return;
-  const card = btn.closest('.library-card');
-  card.style.opacity = '0.4';
+  const card = btn.closest('.cl-card');
+  card.style.opacity = '.4';
   try {
-    const res = await apiFetch(`/api/library/${id}`, {method: 'DELETE'});
-    if (res.success) {
-      card.remove();
-      showToast('Deleted', 'success');
-      filterLibrary();
-    }
+    const res = await apiFetch('/api/library/' + id, {method: 'DELETE'});
+    if (res.success) { card.remove(); filterLibrary(); showToast('Deleted', 'success'); }
+    else { card.style.opacity = ''; showToast(res.error || 'Delete failed', 'error'); }
   } catch(e) { card.style.opacity = ''; }
 }
 
 async function deleteSelected() {
   if (!selectedIds.size) return;
-  if (!confirm(`Delete ${selectedIds.size} items?`)) return;
-  for (const id of selectedIds) {
+  if (!confirm('Delete ' + selectedIds.size + ' items?')) return;
+  for (const id of Array.from(selectedIds)) {
     try {
-      await apiFetch(`/api/library/${id}`, {method: 'DELETE'});
-      document.querySelector(`.library-card[data-id="${id}"]`)?.remove();
+      await apiFetch('/api/library/' + id, {method: 'DELETE'});
+      document.getElementById('card-' + id)?.remove();
     } catch(e) {}
   }
   toggleSelectMode();
   filterLibrary();
-  showToast(`${selectedIds.size} items deleted`, 'success');
+  showToast('Items deleted', 'success');
 }
 
 async function toggleFav(id, btn) {
-  const res = await apiFetch(`/api/library/${id}/favourite`, {method: 'POST'});
-  if (res.success) {
-    btn.classList.toggle('active');
-    const svg = btn.querySelector('svg');
-    const isFav = btn.classList.contains('active');
-    svg.setAttribute('fill', isFav ? 'currentColor' : 'none');
-    btn.closest('.library-card').dataset.fav = isFav ? '1' : '0';
-    btn.title = isFav ? 'Unfavourite' : 'Favourite';
-  }
+  try {
+    const res = await apiFetch('/api/library/' + id + '/favourite', {method: 'POST'});
+    if (res.success) {
+      const isFav = res.is_favourite;
+      btn.classList.toggle('fav-active', isFav);
+      btn.querySelector('svg').setAttribute('fill', isFav ? 'currentColor' : 'none');
+      btn.closest('.cl-card').dataset.fav = isFav ? '1' : '0';
+    }
+  } catch(e) {}
 }
 
 function repurposeItem(id) {
-  window.location.href = `{{ url_for('repurpose') }}?from_library=${id}`;
+  window.location.href = '/repurpose?from_library=' + id;
 }
+
+function _esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function openPreview(id, ev) {
+  if (ev && ev.target.closest('.cl-card-footer, .cl-card-select, input[type=checkbox], a[download]')) return;
+  if (selectMode) {
+    const cb = document.querySelector('#card-' + id + ' .item-checkbox');
+    if (cb) { cb.checked = !cb.checked; updateSelection(); }
+    return;
+  }
+
+  document.getElementById('cl-overlay').classList.add('open');
+  document.getElementById('cl-drawer').classList.add('open');
+  document.getElementById('dr-title').textContent = 'Loading...';
+  document.getElementById('dr-badge').textContent = '';
+  document.getElementById('dr-meta').textContent  = '';
+  document.getElementById('dr-actions').innerHTML = '';
+  document.getElementById('dr-body').innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:center;height:200px;"><div class="spinner"></div></div>';
+
+  try {
+    const res = await apiFetch('/api/library/' + id);
+    if (!res.success) throw new Error(res.error || 'Failed to load');
+    renderPreview(res.item);
+  } catch(e) {
+    document.getElementById('dr-body').innerHTML =
+      '<div style="padding:24px;color:var(--text-muted);font-size:13px;">Error: ' + _esc(e.message) + '</div>';
+  }
+}
+
+function closePreview() {
+  document.getElementById('cl-overlay').classList.remove('open');
+  document.getElementById('cl-drawer').classList.remove('open');
+  const vid = document.querySelector('#dr-body video');
+  if (vid) vid.pause();
+}
+
+function renderPreview(item) {
+  const type    = item.content_type || '';
+  const subType = (item.sub_type || '').replace(/_/g, ' ');
+  const title   = item.title || 'Untitled';
+  const date    = (item.created_at || '').substring(0, 10);
+  const fp      = item.file_path || '';
+
+  document.getElementById('dr-badge').textContent = subType || type;
+  document.getElementById('dr-title').textContent = title;
+  document.getElementById('dr-meta').textContent  = date + (fp ? '  \xb7  ' + fp.split('/').pop() : '');
+
+  let actions = '';
+  if (fp) {
+    actions += '<a href="' + _esc(fp) + '" download class="btn btn-secondary btn-sm">'
+      + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</a>';
+  }
+  if (type === 'document' && fp) {
+    const fname = fp.split('/').pop();
+    actions += ' <a href="/document-studio?open=' + encodeURIComponent(fname) + '" class="btn btn-primary btn-sm">'
+      + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Open in Editor</a>';
+  }
+  if (type === 'text' || type === 'carousel') {
+    actions += ' <button class="btn btn-secondary btn-sm" onclick="copyPreviewText()">'
+      + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy All</button>';
+  }
+  document.getElementById('dr-actions').innerHTML = actions;
+
+  let body = '';
+  if (type === 'image' && fp) {
+    body = '<img src="' + _esc(fp) + '" class="cl-img-full" alt="' + _esc(title) + '">';
+  } else if (type === 'video' && fp) {
+    body = '<video src="' + _esc(fp) + '" controls autoplay class="cl-video-player"></video>';
+  } else if (type === 'document' && fp) {
+    const ext = fp.split('.').pop().toLowerCase();
+    const extCls = (ext === 'pptx' || ext === 'ppt') ? 'slide' : (ext === 'xlsx' || ext === 'xls') ? 'cell' : 'word';
+    const fname = fp.split('/').pop();
+    body = '<div class="cl-doc-info">'
+      + '<div class="cl-doc-icon ' + extCls + '">' + ext.toUpperCase() + '</div>'
+      + '<div><div style="font-size:14px;font-weight:700;margin-bottom:4px;">' + _esc(fname) + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);">' + _esc(title) + '</div>'
+      + '<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Generated ' + _esc(date) + '</div></div>'
+      + '</div>'
+      + '<p style="font-size:12px;color:var(--text-muted);line-height:1.6;margin-top:0;">Click <strong>Open in Editor</strong> to view and edit, or <strong>Download</strong> to save locally.</p>';
+  } else if (type === 'text' || type === 'carousel') {
+    body = renderTextContent(item);
+  } else {
+    body = renderTextContent(item);
+  }
+  document.getElementById('dr-body').innerHTML = body;
+}
+
+function renderTextContent(item) {
+  let html = '';
+  let parsed = null;
+  try { parsed = JSON.parse(item.content || 'null'); } catch(e) { parsed = null; }
+
+  if (!parsed) {
+    return '<div class="cl-text-content">' + _esc(item.content || item.title || 'No content') + '</div>';
+  }
+
+  if (Array.isArray(parsed)) {
+    parsed.forEach(function(v, i) {
+      const txt = typeof v === 'string' ? v : (v.post || v.caption || v.hook || v.text || v.tweet || JSON.stringify(v, null, 2));
+      html += '<div class="cl-text-block"><div class="cl-text-label">Variant ' + (i+1) + '</div>'
+        + '<div class="cl-text-content">' + _esc(txt) + '</div></div>';
+    });
+    return html;
+  }
+
+  var fieldOrder = ['hook','headline','subject','intro','post','caption','body','content','text','cta','full_script','script'];
+  var shown = {};
+  fieldOrder.forEach(function(key) {
+    if (parsed[key] && typeof parsed[key] === 'string') {
+      html += '<div class="cl-text-block"><div class="cl-text-label">' + key.replace(/_/g,' ') + '</div>'
+        + '<div class="cl-text-content">' + _esc(parsed[key]) + '</div></div>';
+      shown[key] = true;
+    }
+  });
+
+  if (Array.isArray(parsed.sections)) {
+    parsed.sections.forEach(function(sec) {
+      var heading = sec.heading || sec.title || '';
+      var content = sec.content || sec.body || '';
+      if (!content) return;
+      html += '<div class="cl-text-block">'
+        + (heading ? '<div class="cl-text-label">' + _esc(heading) + '</div>' : '')
+        + '<div class="cl-text-content">' + _esc(content) + '</div></div>';
+    });
+  }
+
+  if (Array.isArray(parsed.tweets)) {
+    parsed.tweets.forEach(function(t, i) {
+      var txt = typeof t === 'string' ? t : (t.tweet || t.text || '');
+      html += '<div class="cl-text-block"><div class="cl-text-label">Tweet ' + (i+1) + '</div>'
+        + '<div class="cl-text-content">' + _esc(txt) + '</div></div>';
+    });
+  }
+
+  if (Array.isArray(parsed.emails)) {
+    parsed.emails.forEach(function(e, i) {
+      var subj = e.subject || ('Email ' + (i+1));
+      var bdy  = e.body || e.content || '';
+      html += '<div class="cl-text-block"><div class="cl-text-label">' + _esc(subj) + '</div>'
+        + '<div class="cl-text-content">' + _esc(bdy) + '</div></div>';
+    });
+  }
+
+  if (Array.isArray(parsed.slides)) {
+    parsed.slides.forEach(function(s, i) {
+      var head = s.headline || s.title || s.heading || ('Slide ' + (i+1));
+      var bdy  = s.body || s.content || s.text || '';
+      html += '<div class="cl-text-block"><div class="cl-text-label">Slide ' + (i+1) + ' — ' + _esc(head) + '</div>'
+        + (bdy ? '<div class="cl-text-content">' + _esc(bdy) + '</div>' : '') + '</div>';
+    });
+  }
+
+  var tags = parsed.hashtags || parsed.tags;
+  if (Array.isArray(tags) && tags.length) {
+    html += '<div class="cl-hashtags">' + tags.map(function(t){ return '<span class="cl-hashtag">' + _esc(String(t)) + '</span>'; }).join('') + '</div>';
+  }
+
+  if (!html) {
+    html = '<div class="cl-text-content">' + _esc(JSON.stringify(parsed, null, 2)) + '</div>';
+  }
+  return html;
+}
+
+function copyPreviewText() {
+  var blocks = document.querySelectorAll('#dr-body .cl-text-content');
+  var text = Array.from(blocks).map(function(b){ return b.textContent.trim(); }).join('\n\n');
+  if (typeof copyToClipboard === 'function') {
+    copyToClipboard(text, 'Copied!');
+  } else {
+    navigator.clipboard.writeText(text).then(function(){ showToast('Copied!', 'success'); });
+  }
+}
+
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePreview(); });
 </script>
 {% endblock %}
